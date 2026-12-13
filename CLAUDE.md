@@ -27,9 +27,10 @@ state, how to ship, and what tends to go wrong.
 | 01 | `cover` | Studio portrait, name, CTAs |
 | 02 | `ilia` | Career stats: a swipeable **pile** of trick prints (GIFs + photos), "2nd · X Games China" card, six facts, three pro boards (157 Pro Model 23/24 · 159 Pro 25/26 · 161 Pro Collage 24/25) |
 | 03 | `next-camp` | Italy poster; on phones Ilia's jump photo fills the space under the button |
-| 04 | `coaching` | 20 years riding / 3 coaching, "How a session works", a session GIF (`public/clips/coach-session.gif`) |
-| 05 | `progress` | **Pile** of before/after postcards, easiest first: Katya (beginner, new technique in one session) → Max (beginner, 1 m → 14 m) → Timur (intermediate, never tried the BS rodeo → landed into the airbag in one day, next: snow). Phones show the story on the card; desktop shows it beside the pile |
-| 06 | `train` | Private coaching (€100/h, €300/day, Instagram DM) vs BAS CAMP; Instagram, phone, email and "↑ Back to start" at the foot (this replaced the old 7th page) |
+| 04 | `camps` | Camp calendar: Livigno, kids camp (sold out → "ask if a spot opens", Instagram DM), Sölden, LAAX, Hintertux. Rows come from `calendar` in `src/content/camps.ts` |
+| 05 | `coaching` | 20 years riding / 3 coaching, "How a session works", a session GIF (`public/clips/coach-session.gif`) |
+| 06 | `progress` | **Pile** of before/after postcards, easiest first: Katya (beginner, new technique in one session) → Max (beginner, 1 m → 14 m) → Timur (intermediate, never tried the BS rodeo → landed into the airbag in one day, next: snow). Phones show the story on the card; desktop shows it beside the pile |
+| 07 | `train` | Private coaching (€100/h, €300/day, Instagram DM) vs BAS CAMP; Instagram, phone, email and "↑ Back to start" at the foot (this replaced the old 7th page) |
 
 Contacts: +43 676 9828836 · baskakov.ilia74@gmail.com · Instagram @baskakov74 (fields in `rider`
 in site.ts).
@@ -45,6 +46,16 @@ ilia@bascamp.world. If that fails it hands the application over as an Instagram 
 site.ts, layout `src/emails/apply.ts`, graphics `public/mail/` (re-bake with `node scripts/mail-art.mjs`),
 preview with `npm run mail:preview`. Payment terms: €250 reservation fee, the remaining €749 by 9 Dec or in
 cash on arrival.
+
+## /soelden, /laax, /hintertux (src/pages/[camp].astro)
+
+Built from `camps` in `src/content/camps.ts`, the same sections as /camp plus **03 where we stay** (hotel photos
+from the Booking listings in `src/assets/hotels/`; the hotel is never named on the page). Coach is Ilia only,
+snowboard only (the form sends `discipline` as a hidden field). The form sends `camp: <full name>` (data-camp on
+the form) and the emails pick the camp from it (`campByName`): own header art (`public/mail/hero-<slug>.jpg`,
+`strip-<slug>.png`, re-bake with `node scripts/mail-art.mjs`) and Ilia's ready message. Each camp has its own
+training-programme PDF: `node scripts/programme-pdf.mjs --camp=<slug>`. Open questions are in `CAMPS_TODO`
+(prices are Ilia's first proposal, payment terms, transfers, resort photos, kids camp place).
 
 ## Patterns worth reusing
 
@@ -81,7 +92,7 @@ npx astro preview --port 4323
   worker/context/fonts/back-twice, touch "phone swipes always use the paper crumple") and the `/camp`
   form hand-off test. They fail on untouched code too. Everything else should pass.
 - **One-screen rule:** `tests/screens.spec.ts` requires every page to fit one screen at 390×844 and
-  1440×900, except `ilia`, `coaching` and `train` on phones, which scroll inside.
+  1440×900 (seven pages now), except `ilia`, `coaching` and `train` on phones, which scroll inside.
 
 ## Deploy to production (Vercel CLI, from this container)
 

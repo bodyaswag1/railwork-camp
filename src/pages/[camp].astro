@@ -1,0 +1,549 @@
+---
+// /soelden, /laax, /hintertux: the Livigno page (/camp) rebuilt from camps.ts, section for section, plus
+// "where we stay" (the hotel, never named). Shared copy (coach, level, crew, form) comes from campPage in site.ts.
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import Doodle from '../components/Doodle.astro';
+import { Image, Picture } from 'astro:assets';
+import '../styles/punk.css';
+import '../styles/camp.css';
+import rail from '../assets/photos/ilia-rail.jpg';
+import bib from '../assets/photos/ilia-bib-27.jpg';
+import glacier from '../assets/photos/life-glacier.jpg';
+import fisheye from '../assets/photos/life-fisheye.jpg';
+import bandana from '../assets/photos/life-bandana.jpg';
+import smile from '../assets/photos/ilia-smile.jpg';
+import coaching from '../assets/photos/camp-coaching.jpg';
+import sauna from '../assets/photos/life-sauna.jpg';
+import dinner from '../assets/photos/life-dinner.jpg';
+import crew from '../assets/photos/life-crew.jpg';
+import air from '../assets/photos/ilia-air.jpg';
+import boardslide from '../assets/photos/ilia-boardslide.jpg';
+import jump from '../assets/photos/ilia-jump.jpg';
+import soeldenPool from '../assets/hotels/soelden-pool.jpg';
+import soeldenPoolIn from '../assets/hotels/soelden-pool-in.jpg';
+import soeldenRoom from '../assets/hotels/soelden-room.jpg';
+import soeldenLounge from '../assets/hotels/soelden-lounge.jpg';
+import laaxRoom from '../assets/hotels/laax-room.jpg';
+import laaxSauna from '../assets/hotels/laax-sauna.jpg';
+import laaxBreakfast from '../assets/hotels/laax-breakfast.jpg';
+import laaxSpa from '../assets/hotels/laax-spa.jpg';
+import tuxGarden from '../assets/hotels/hintertux-garden.jpg';
+import tuxWhirlpool from '../assets/hotels/hintertux-whirlpool.jpg';
+import tuxRoom from '../assets/hotels/hintertux-room.jpg';
+import tuxBreakfast from '../assets/hotels/hintertux-breakfast.jpg';
+import { rider, campPage as base, ui } from '../content/site';
+import { camps, type CampSpec, type OwnPhoto, type HotelPhoto, type Pic } from '../content/camps';
+
+export function getStaticPaths() {
+  return camps.map((spec) => ({ params: { camp: spec.slug }, props: { spec } }));
+}
+const { spec: k } = Astro.props as { spec: CampSpec };
+
+const own: Record<OwnPhoto, ImageMetadata> = { glacier, fisheye, bandana, smile, sauna, dinner, crew, air, rail, boardslide, jump, coaching };
+const hotel: Record<HotelPhoto, ImageMetadata> = {
+  'soelden-pool': soeldenPool, 'soelden-pool-in': soeldenPoolIn, 'soelden-room': soeldenRoom, 'soelden-lounge': soeldenLounge,
+  'laax-room': laaxRoom, 'laax-sauna': laaxSauna, 'laax-breakfast': laaxBreakfast, 'laax-spa': laaxSpa,
+  'hintertux-garden': tuxGarden, 'hintertux-whirlpool': tuxWhirlpool, 'hintertux-room': tuxRoom, 'hintertux-breakfast': tuxBreakfast,
+};
+const src = (p: Pic) => ('own' in p ? own[p.own] : hotel[p.hotel]);
+
+const path = `/${k.slug}`;
+const site = Astro.site!;
+const jsonLd = [{
+  '@context': 'https://schema.org', '@type': 'Event', name: `${k.full} — ${k.kind}`,
+  description: k.description, startDate: k.dates.start, endDate: k.dates.end,
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: 'https://schema.org/EventScheduled',
+  location: { '@type': 'Place', name: k.location.name, address: { '@type': 'PostalAddress', addressLocality: k.location.locality, addressCountry: k.location.country } },
+  organizer: { '@type': 'Person', name: rider.name, url: rider.instagramUrl, email: rider.email, telephone: rider.phoneHref.slice(4) },
+  performer: [{ '@type': 'Person', name: rider.name, sameAs: [rider.instagramUrl] }],
+  offers: { '@type': 'Offer', price: String(k.priceValue), priceCurrency: 'EUR', availability: 'https://schema.org/InStock', url: new URL(path, site).href },
+  image: new URL('/og.jpg', site).href, url: new URL(path, site).href,
+}];
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || '/api/apply';
+const promoEndpoint = import.meta.env.PUBLIC_PROMO_ENDPOINT ?? '';
+const ext = { target: '_blank', rel: 'noopener' };
+
+const nav = [
+  { label: k.nav, href: '#ride' },
+  { label: 'Hotel', href: '#stay' },
+  { label: 'Coach', href: '#coaches' },
+  { label: 'Schedule', href: '#day' },
+  { label: 'Price', href: '#price' },
+  { label: 'FAQ', href: '#faq' },
+];
+const solo = k.disciplines.length === 1;
+const level = {
+  ...base.level,
+  steps: base.level.steps.map((s, i) => (i === 0 && solo ? { ...s, t: 'Never snowboarded?' } : s)),
+  groupLine: solo ? 'Split by level: first-week riders never train in the same group as the riders working on new tricks.' : base.level.groupLine,
+};
+const video = { ...base.day.video, line: 'The day’s runs on screen: your mistakes, why they happen and what to change tomorrow.' };
+const programme = `/BAS-CAMP-${k.slug}-training-programme.pdf`;
+const intro = `Hi Ilia! I’d like to join ${k.full}, ${k.place}, ${k.dates.long}.`;
+
+const circleD = 'M52 6 C 90 4, 99 32, 97 56 C 95 90, 22 98, 7 70 C -3 42, 20 8, 60 10';
+const dblD = 'M1 10 C 25 3, 55 15, 99 5 M6 14 C 40 9, 70 13, 94 10';
+const curveD = 'M6 44 C 20 14, 46 6, 70 12 M58 4 L 72 12 L 60 24';
+const downD = 'M20 2 C 8 20, 32 36, 18 62 M7 50 L 18 64 L 30 51';
+const arrowR = 'M2 22 C 24 8, 52 30, 76 14 M64 6 L 77 14 L 66 24';
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<Base title={k.title} description={k.description} path={path} jsonLd={jsonLd} bodyClass="camp-body">
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0">
+  <defs>
+    <filter id="jit" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="5" result="j" /><feDisplacementMap in="SourceGraphic" in2="j" scale="3.5" /></filter>
+  </defs>
+</svg>
+<div class="camp" id="top" tabindex="-1">
+  <a class="skip" href="#main">{ui.skip}</a>
+
+  <header class="topbar">
+    <a class="topbar__brand" href="/"><Logo class="logo--head" eager sizes="56px" /><span class="sr-only">{base.back}</span></a>
+    <nav class="topbar__nav" aria-label="Camp">
+      {nav.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+    <a class="btn btn--red btn--sm topbar__cta" href="#apply">{base.join}</a>
+    <button class="btn-line topbar__menu" type="button" aria-expanded="false" aria-controls="camp-menu" data-menu-toggle>{base.menu}</button>
+    <nav class="cmenu" id="camp-menu" aria-label="Camp" hidden data-menu>
+      {nav.map((l, i) => <a href={l.href}><span>{pad(i + 1)}</span>{l.label}</a>)}
+      <a href="/#camps">All camps</a>
+      <a href="/">{base.back}</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ================= 01 POSTER ================= -->
+    <header class="poster" data-reveal data-hero>
+      <div class="poster__media" aria-hidden="true">
+        <Picture src={own[k.hero.photo]} alt="" formats={['avif', 'webp']} widths={[480, 960, 1280]} sizes="(min-width: 900px) 58vw, 100vw" loading="eager" fetchpriority="high" style={`object-position:${k.hero.pos ?? '50% 50%'}`} />
+        <span class="halftone"></span>
+      </div>
+      <div class="poster__inner">
+        <h1 class="poster__h1"><span class="sr-only">{k.full}: </span><span>{k.hero.h1[0]}</span> <span class="pk">{k.hero.h1[1]}<svg class="mk" aria-hidden="true" viewBox="0 0 100 16" preserveAspectRatio="none" style="left:0;bottom:-.12em;width:100%;height:.18em" fill="none" stroke-linecap="round"><path data-pen d={dblD} stroke="#BA1422" stroke-width="3" /></svg></span></h1>
+        <p class="poster__sub">{k.hero.sub}</p>
+        <p class:list={['poster__date', { 'poster__date--long': k.dates.poster[0].length > 6 }]}><span class="poster__dd">{k.dates.poster[0]}</span><span class="poster__my"><span>{k.dates.poster[1]}</span><span>{k.dates.poster[2]}</span></span><Doodle name="speed" class="doodle--pink poster__speed" /></p>
+        <ul class="poster__facts" role="list">
+          {k.hero.facts.map((f) => <li>{f}</li>)}
+        </ul>
+        <p class="poster__levels"><span>{base.hero.levelsLabel}</span> {base.hero.levels.join(' · ')}</p>
+        <div class="poster__cta">
+          <a class="btn btn--red btn--lg" href="#apply">{base.hero.cta} <span aria-hidden="true">→</span></a>
+          <a class="btn btn--ghost btn--lg" href="#idea">{base.hero.how}</a>
+        </div>
+      </div>
+      <div class="decor" aria-hidden="true">
+        <span class="vtext poster__vt">{k.dates.note} · BAS★CAMP · {k.place} · {k.country} · {k.dates.note}</span>
+        <span class="barcode poster__bar"><i></i><span>{k.dates.code}</span></span>
+      </div>
+      <a class="poster__scroll" href="#ride" aria-label={base.hero.scroll}><span class="poster__mouse" aria-hidden="true"><i></i></span><span class="poster__scroll-l" aria-hidden="true">{base.hero.scroll}</span></a>
+    </header>
+
+    <!-- ================= 02 WHERE WE RIDE ================= -->
+    <section class="sec ice ride" id="ride" aria-labelledby="h-ride" data-reveal>
+      <div class="grain" data-grain="L" aria-hidden="true"></div>
+      <div class="wrap ride__wrap">
+        <div class="ride__info">
+          <p class="kicker"><span class="kicker__n">02</span>{base.ride.kicker}<Doodle name="board" class="kicker__doodle kicker__doodle--board" /></p>
+          <h2 class="h2" id="h-ride">{k.ride.h2[0]}<br /><span class="red-t">{k.ride.h2[1]}</span></h2>
+          <p class="ride__line">{k.ride.line}</p>
+          <dl class="ride__facts">
+            {k.ride.facts.map((f, i) => (
+              <div class="rf">
+                <dt class="rf__l"><span class="sr-only">{f.v} </span>{f.l}</dt>
+                <dd class="rf__v"><span aria-hidden="true">{f.v}</span>{i === 2 && <svg class="mk" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style="left:-12%;top:-14%;width:124%;height:128%" fill="none" stroke-linecap="round"><path data-pen d={circleD} stroke="#BA1422" stroke-width="3" vector-effect="non-scaling-stroke" /></svg>}</dd>
+                <dd class="rf__s">{f.s}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div class="ride__pics">
+          {k.ride.photos.map((ph, i) => (
+            <figure class:list={['rp', `rp--${i + 1}`]}>
+              {i > 0 && <span class="tape" aria-hidden="true"></span>}
+              <Image src={src(ph.pic)} alt={ph.alt} widths={i === 0 ? [480, 960, 1280] : [360, 720]} sizes={i === 0 ? '(min-width: 900px) 46vw, 92vw' : '(min-width: 900px) 22vw, 46vw'} format="webp" loading="lazy" style={`object-position:${ph.pos ?? '50% 50%'}`} />
+              <figcaption><span class="rp__cap marker">{ph.cap}</span></figcaption>
+            </figure>
+          ))}
+          <span class="ride__note marker" data-slam style="--d:.7s" aria-hidden="true">{k.ride.note}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 03 WHERE WE STAY ================= -->
+    <section class="sec lt ride stay" id="stay" aria-labelledby="h-stay" data-reveal>
+      <div class="grain" data-grain="L" aria-hidden="true"></div>
+      <div class="wrap ride__wrap">
+        <div class="ride__info">
+          <p class="kicker"><span class="kicker__n">03</span>Where we stay<Doodle name="smiley" class="kicker__doodle" /></p>
+          <h2 class="h2" id="h-stay">{k.stay.h2[0]}<br /><span class="red-t">{k.stay.h2[1]}</span></h2>
+          <p class="ride__line">{k.stay.line}</p>
+          <dl class="stay__facts">
+            {k.stay.facts.map((f) => <div><dt>{f.l}</dt><dd>{f.v}</dd></div>)}
+          </dl>
+        </div>
+        <div class="ride__pics">
+          {k.stay.photos.map((ph, i) => (
+            <figure class:list={['rp', `rp--${i + 1}`]}>
+              {i > 0 && <span class="tape" aria-hidden="true"></span>}
+              <Image src={src(ph.pic)} alt={ph.alt} widths={i === 0 ? [480, 960, 1280] : [360, 720]} sizes={i === 0 ? '(min-width: 900px) 46vw, 92vw' : '(min-width: 900px) 22vw, 46vw'} format="webp" loading="lazy" style={`object-position:${ph.pos ?? '50% 50%'}`} />
+              <figcaption><span class="rp__cap marker">{ph.cap}</span></figcaption>
+            </figure>
+          ))}
+          <span class="ride__note marker" data-slam style="--d:.7s" aria-hidden="true">{k.stay.note}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 04 PROGRESS WITH A PLAN ================= -->
+    <section class="sec ice idea" id="idea" aria-labelledby="h-idea" data-reveal>
+      <div class="grain" data-grain="L" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="kicker"><span class="kicker__n">04</span>{base.idea.kicker}</p>
+        <h2 class="idea__h2" id="h-idea"><span>{base.idea.h2[0]}</span> <span>{base.idea.h2[1]}</span></h2>
+        <ol class="idea__days" role="list">
+          {base.idea.steps.map((d, i) => (
+            <li class="iday">
+              <span class="iday__n" aria-hidden="true">{d.n}</span>
+              <div class="iday__b">
+                <h3 class="iday__t">{d.t}<Doodle name={(['bulb', 'zigzag', 'speed'] as const)[i]} class="doodle--in" /></h3>
+                <p class="iday__p">{d.s}</p>
+              </div>
+              <span class="iday__note marker" data-slam style={`--d:${0.6 + i * 0.2}s`} aria-hidden="true">{base.idea.notes[i]}</span>
+              {i < 2 && <svg class="mk iday__arrow iday__arrow--h" aria-hidden="true" viewBox="0 0 80 30" fill="none" stroke-linecap="round" stroke-linejoin="round"><path data-pen d={arrowR} stroke="#BA1422" stroke-width="3" style={`--d:${0.3 + i * 0.25}s`} /></svg>}
+              {i < 2 && <svg class="mk iday__arrow iday__arrow--v" aria-hidden="true" viewBox="0 0 40 70" preserveAspectRatio="none" fill="none" stroke-linecap="round" stroke-linejoin="round"><path data-pen d={downD} stroke="#BA1422" stroke-width="3" vector-effect="non-scaling-stroke" style={`--d:${0.3 + i * 0.25}s`} /></svg>}
+            </li>
+          ))}
+        </ol>
+        <p class="idea__get">
+          <a class="btn idea__cta" href={programme} download>{base.idea.cta} <span aria-hidden="true">↓</span></a>
+          <span class="idea__meta">{base.idea.ctaMeta}</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= 05 THE COACH ================= -->
+    <section class="sec lt coaches" id="coaches" aria-labelledby="h-coaches" data-reveal>
+      <div class="grain" data-grain="L" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="kicker"><span class="kicker__n">05</span>The coach<Doodle name="crownX" class="kicker__doodle" /></p>
+        <h2 class="h2 coaches__h2" id="h-coaches">{base.coaches.h2[0]}<br /><span class="red-t">{base.coaches.h2[1]}<Doodle name="horns" class="doodle--in" /></span></h2>
+        <div class="spread spread--solo">
+          <article class="ch ch--ilia ch--solo" aria-labelledby="h-ilia">
+            <div class="ch__media">
+              <figure class="ch__main tilt"><Image src={rail} alt="Ilia Baskakov in a one-hand plant on a rainbow rail, mountains behind" widths={[420, 840]} sizes="(min-width: 900px) 34vw, 92vw" format="webp" loading="lazy" style="object-position:50% 35%" /></figure>
+              <figure class="ch__second tilt"><span class="tape" aria-hidden="true"></span><Image src={bib} alt={base.coaches.ilia.alt2} widths={[220, 440]} sizes="(min-width: 900px) 14vw, 38vw" format="webp" loading="lazy" style="object-position:50% 25%" /></figure>
+              <span class="sticker sticker--red ch__disc" data-slam style="--d:.4s" aria-hidden="true">{base.coaches.ilia.discipline}</span>
+            </div>
+            <div class="ch__body">
+              <p class="ch__kick">{base.coaches.ilia.discipline}</p>
+              <h3 class="ch__name" id="h-ilia">{base.coaches.ilia.name[0]} <span>{base.coaches.ilia.name[1]}</span></h3>
+              <a class="ch__ig" href={`https://instagram.com/${base.coaches.ilia.ig}`} {...ext}><span class="ch__ig-i" aria-hidden="true">IG</span>@{base.coaches.ilia.ig} <span aria-hidden="true">↗</span><span class="sr-only"> {ui.newTab}</span></a>
+              <dl class="ch__big">
+                {base.coaches.ilia.big.map((b, i) => <div><dt>{b.l}</dt><dd>{b.v}{i === 0 && <Doodle name="crown" class="ch__crown" />}{i === 1 && <svg class="mk" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style="left:-8%;top:-10%;width:116%;height:120%" fill="none" stroke-linecap="round"><path data-pen d={circleD} stroke="#BA1422" stroke-width="3" vector-effect="non-scaling-stroke" /></svg>}</dd></div>)}
+              </dl>
+              <dl class="ch__facts">
+                {base.coaches.ilia.facts.map((f) => <div><dt>{f.l}</dt><dd>{f.v}</dd></div>)}
+              </dl>
+              <dl class="ch__details">
+                {base.coaches.ilia.details.map((d) => <div><dt>{d.l}</dt><dd>{d.v}</dd></div>)}
+              </dl>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 06 LEVEL ================= -->
+    <section class="sec ice level" id="level" aria-labelledby="h-level" data-reveal>
+      <div class="grain" data-grain="L" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="kicker"><span class="kicker__n">06</span>{level.kicker}<Doodle name="spiky" class="kicker__doodle" /></p>
+        <h2 class="h2" id="h-level">{level.h2[0]}<br /><span class="red-t">{level.h2[1]}</span></h2>
+        <p class="level__sub">{level.sub}<span class="level__note marker" data-slam style="--d:.7s" aria-hidden="true">{level.note}</span></p>
+        <ol class="ladder" role="list">
+          {level.steps.map((s, i) => (
+            <li class="rung" style={`--i:${i}`}>
+              <span class="rung__n" aria-hidden="true">{pad(i)}</span>
+              <h3 class="rung__k">{s.k}</h3>
+              <p class="rung__t"><strong>{s.t}</strong> {s.s}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="level__caveat">{level.caveat}</p>
+        <p class="level__groups">{level.groupLine}</p>
+        <a class="level__proof" href="/#progress">{level.proof} <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <!-- ================= 07 CAMP LIFE ================= -->
+    <section class="sec dk life" id="life" aria-labelledby="h-life" data-reveal>
+      <div class="grain" data-grain="D" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="kicker"><span class="kicker__n">07</span>{base.life.kicker}<Doodle name="scribble" class="kicker__doodle doodle--pink" /></p>
+        <h2 class="h2" id="h-life">{k.life.h2[0]}<br /><span class="pk-t">{k.life.h2[1]}<Doodle name="smiley" class="doodle--in doodle--pink" /></span></h2>
+        <p class="life__line">{k.life.line}</p>
+        <ul class="acts" role="list" data-strip>
+          {k.life.acts.map((a, i) => (
+            <li class="act">
+              <figure class="act__fig">
+                <span class="tape" aria-hidden="true"></span>
+                {'pic' in a
+                  ? <Image src={src(a.pic)} alt={a.alt ?? ''} widths={[360, 720]} sizes="(min-width: 900px) 30vw, 72vw" format="webp" loading="lazy" />
+                  : <div class="act__tile" aria-hidden="true">{a.tile.map((t) => <span>{t}</span>)}</div>}
+                <span class="stamp act__stamp" data-slam style={`--d:${0.5 + i * 0.2}s`} aria-hidden="true">{base.life.stamp}</span>
+                <figcaption>
+                  <span class="act__cap">{a.cap}</span>
+                  <span class="act__when">{a.when}</span>
+                  {a.note && <span class="act__note">{a.note}</span>}
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+        <p class="swipe-hint marker" aria-hidden="true">swipe →</p>
+      </div>
+    </section>
+
+    <!-- ================= 08 THE CREW ================= -->
+    <section class="sec pk crew" id="crew" aria-labelledby="h-crew" data-reveal>
+      <div class="grain" data-grain="L" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="kicker"><span class="kicker__n">08</span>{base.crew.kicker}</p>
+        <h2 class="h2" id="h-crew">{base.crew.h2[0]}<br /><span class="red-t">{base.crew.h2[1]}<Doodle name="grin" class="doodle--in doodle--ink" /></span></h2>
+        <Doodle name="horns" class="doodle--ink crew__horns" />
+        <div class="crew__lines">{base.crew.lines.map((l) => <p>{l}</p>)}</div>
+        <ul class="collage" role="list" data-strip>
+          {base.crew.tiles.map((t, i) => (
+            <li class:list={['cl', `cl--${i + 1}`]}>
+              <figure class="cl__fig">
+                {i % 2 === 0 && <span class="tape" aria-hidden="true"></span>}
+                <Image src={own[t.photo]} alt={t.alt} widths={[300, 600]} sizes="(min-width: 900px) 19vw, 62vw" format="webp" loading="lazy" style={`object-position:${t.pos ?? '50% 50%'}`} />
+                <figcaption class="cl__cap marker">{t.cap}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+        <p class="swipe-hint marker" aria-hidden="true">{base.crew.swipe}</p>
+      </div>
+    </section>
+
+    <!-- ================= 09 A DAY AT CAMP ================= -->
+    <section class="sec dk day" id="day" aria-labelledby="h-day" data-reveal>
+      <div class="grain" data-grain="D" aria-hidden="true"></div>
+      <div class="wrap day__wrap">
+        <div class="day__head">
+          <p class="kicker"><span class="kicker__n">09</span>{base.day.kicker}</p>
+          <h2 class="h2" id="h-day">{base.day.h2[0]}<br /><span class="pk-t">{base.day.h2[1]}</span></h2>
+          <div class="day__lines">{base.day.lines.map((l) => <p>{l}</p>)}</div>
+          <a class="btn btn--ghost day__cta" href="#schedule">{base.day.cta} <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="notebook">
+          <span class="tape notebook__tape" aria-hidden="true"></span>
+          <p class="notebook__h">{base.day.title}<Doodle name="goggles" class="doodle--in" /></p>
+          <p class="notebook__sub">{base.day.caveat}</p>
+          <ol class="tl" role="list">
+            {base.day.small.map((x) => <li class="tl__s"><time>{x.t}</time><span>{x.w}</span></li>)}
+            <li class="tl__big tl__big--mountain">
+              <time>{base.day.mountain.t}</time>
+              <span class="tl__w">{base.day.mountain.w}</span>
+              <ul class="tl__tags" role="list">{base.day.mountain.lines.map((l) => <li>{l}</li>)}</ul>
+              <span class="tl__note marker" data-slam style="--d:.7s" aria-hidden="true">{base.day.notes.mountain}</span>
+              <div class="tl__photo tilt"><Image src={coaching} alt="" widths={[300, 600]} sizes="(min-width: 900px) 18vw, 40vw" format="webp" loading="lazy" /></div>
+            </li>
+            {k.day.after.map((x) => <li class:list={['tl__s', { 'tl__s--hot': x.hot }]}><time>{x.t}</time><span>{x.w}{x.hot && <b class="tl__kart marker" aria-hidden="true">{k.day.hotNote}</b>}</span></li>)}
+            <li class="tl__big tl__big--video">
+              <time>{video.t}</time>
+              <span class="tl__w">{video.w}</span>
+              <span class="tl__line">{video.line}</span>
+              <span class="tl__note marker" data-slam style="--d:1s" aria-hidden="true">{base.day.notes.video}</span>
+              <figure class="tl__rec"><img class="tl__rec-gif" src={video.gif} alt={video.alt} width="260" height="346" loading="lazy" decoding="async" /><span class="tl__rec-top" aria-hidden="true"><i></i>REC</span></figure>
+            </li>
+          </ol>
+          <svg class="mk tl__line-draw" aria-hidden="true" viewBox="0 0 20 100" preserveAspectRatio="none" fill="none" stroke-linecap="round"><path data-pen d="M10 1 C 4 20, 16 30, 9 50 C 3 70, 15 80, 10 99" stroke="#BA1422" stroke-width="2.5" vector-effect="non-scaling-stroke" /></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 10 THE DAYS ================= -->
+    <section class="sec lt sched" id="schedule" aria-labelledby="h-schedule" data-reveal>
+      <div class="grain" data-grain="L" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="kicker"><span class="kicker__n">10</span>The {k.schedule.days.length} days</p>
+        <h2 class="h2" id="h-schedule">{k.schedule.h2[0]}<br /><span class="red-t">{k.schedule.h2[1]}<Doodle name="ttt" class="doodle--in" /></span></h2>
+        <p class="sched__caveat">The plan bends to weather and snow. The coaching doesn’t.</p>
+        <ol class="five" role="list">
+          {k.schedule.days.map((d, i) => (
+            <li class:list={['dz', `dz--${d.tone}`]}>
+              <p class="dz__date"><span class="dz__d">{d.d}</span><span class="dz__m">{d.m}</span></p>
+              <div class="dz__body">
+                <h3 class="dz__t">{d.t.map((t) => <span>{t}</span>)}</h3>
+                <p class="dz__p">{d.body}</p>
+                {d.stamp && <p class="stamp dz__stamp" data-slam style="--d:.5s">{d.stamp}</p>}
+              </div>
+              {i < k.schedule.days.length - 1 && <svg class="mk dz__arrow" aria-hidden="true" viewBox="0 0 40 70" fill="none" stroke-linecap="round" stroke-linejoin="round"><path data-pen d={downD} stroke="#BA1422" stroke-width="3" /></svg>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= 11 PRICE ================= -->
+    <section class="sec rd price" id="price" aria-labelledby="h-price" data-reveal>
+      <div class="grain" data-grain="D" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="kicker kicker--ice"><span class="kicker__n">11</span>{base.price.kicker}</p>
+        <div class="price__head">
+          <p class="price__big"><span>{k.price}</span><svg class="mk" aria-hidden="true" viewBox="0 0 100 16" preserveAspectRatio="none" style="left:0;bottom:-.1em;width:100%;height:.12em" fill="none" stroke-linecap="round"><path data-pen d={dblD} stroke="#101314" stroke-width="5" vector-effect="non-scaling-stroke" /></svg><span class="price__note marker" data-slam style="--d:.8s" aria-hidden="true">{k.cost.note}</span></p>
+          <a class="btn btn--ice btn--lg price__cta" href="#apply">{base.price.cta} <span aria-hidden="true">→</span></a>
+        </div>
+        <h2 class="price__h2" id="h-price">{base.price.h2}<Doodle name="one" class="doodle--in doodle--ink" /></h2>
+        <div class="inout">
+          <div class="inout__in">
+            <p class="inout__k">{base.price.inLabel}</p>
+            <ul role="list">{k.cost.included.map((t) => <li><b aria-hidden="true">✓</b>{t}</li>)}</ul>
+          </div>
+          <div class="inout__out">
+            <p class="inout__k">{base.price.outLabel}</p>
+            <ul role="list">{k.cost.excluded.map((t) => <li><b aria-hidden="true">✕</b>{t}</li>)}</ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 12 FINAL POSTER + APPLY ================= -->
+    <section class="sec dk final" id="apply" aria-labelledby="h-apply" data-reveal data-apply>
+      <div class="grain" data-grain="D" aria-hidden="true"></div>
+      <div class="wrap final__wrap">
+        <div class="final__poster">
+          <div class="poster__top">
+            <Logo class="logo--xl" alt="BAS CAMP" sizes="(min-width: 900px) 220px, 150px" />
+            <span class="stamp stamp--pink" data-slam style="--d:.3s" aria-hidden="true">{k.place}</span>
+          </div>
+          <h2 class="final__h2" id="h-apply">{base.apply.h2[0]}<br /><span class="pk-t">{base.apply.h2[1]}<Doodle name="horns" class="doodle--in doodle--pink" /></span></h2>
+          <ul class="final__facts" role="list">
+            <li><span>{k.place}</span><small>{k.country}</small></li>
+            <li><span>{k.dates.sticky}</span><small>{k.dates.poster[2]}</small></li>
+            <li><span>{k.price}</span></li>
+          </ul>
+          <svg class="mk final__arrow" aria-hidden="true" viewBox="0 0 80 50" fill="none" stroke-linecap="round" stroke-linejoin="round"><path data-pen d={curveD} stroke="#FF94E3" stroke-width="3" /></svg>
+        </div>
+        <div class="coupon-form">
+          <span class="coupon-form__sc" aria-hidden="true">✂</span>
+          <p class="coupon-form__k">{base.apply.kicker} · {k.full}</p>
+          <p class="coupon-form__lead">{base.apply.lead}</p>
+          <div class="sent" role="status" hidden data-sent tabindex="-1">
+            <div class="sent__stamp">{base.apply.sent.stamp}</div>
+            <p class="sent__line" data-sent-line></p>
+            <p data-sent-reply></p>
+            <button class="linkbtn" type="button" data-again>{base.apply.sent.again}</button>
+          </div>
+          <div class="handoff" role="status" hidden data-handoff tabindex="-1">
+            <div class="sent__stamp">{base.apply.handoff.stamp}</div>
+            <p class="sent__line">{base.apply.handoff.line}</p>
+            <p class="handoff__body">{base.apply.handoff.body}</p>
+            <label class="fl" for="f-handoff">{base.apply.handoff.label}
+              <textarea class="in handoff__msg" id="f-handoff" rows="8" readonly data-handoff-msg></textarea>
+            </label>
+            <div class="handoff__cta">
+              <button class="submit" type="button" data-handoff-copy>{base.apply.handoff.copy} ↗</button>
+              <a class="linkbtn" href={rider.dmUrl} {...ext} data-handoff-open>{base.apply.handoff.open}</a>
+              <button class="linkbtn" type="button" data-again>{base.apply.sent.again}</button>
+            </div>
+          </div>
+          <form novalidate data-form data-endpoint={endpoint} data-promo-endpoint={promoEndpoint} data-dm={rider.dmUrl} data-camp={k.full} data-intro={intro}>
+            <label class="fl" for="f-name">{base.apply.name}
+              <input class="in" id="f-name" name="name" autocomplete="name" required aria-describedby="e-name" />
+              <span class="err" id="e-name" aria-live="polite"></span>
+            </label>
+            <label class="fl" for="f-email">{base.apply.email}
+              <input class="in" id="f-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder={base.apply.emailPh} required aria-describedby="e-email" />
+              <span class="err" id="e-email" aria-live="polite"></span>
+            </label>
+            <fieldset class="chat">
+              <legend>{base.apply.chat}</legend>
+              <div class="methods">
+                {base.apply.chats.map(([v, t], i) => <label><input type="radio" name="chat" value={v} checked={i === 0} data-chat /><span>{t}</span></label>)}
+              </div>
+              <label class="fl" for="f-handle"><span data-handle-label>{base.apply.handle.telegram}</span> <small data-handle-hint>{base.apply.handleHint.telegram}</small>
+                <input class="in" id="f-handle" name="handle" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder={base.apply.handlePh} required aria-describedby="e-handle" />
+                <span class="err" id="e-handle" aria-live="polite"></span>
+              </label>
+            </fieldset>
+            <label class="hp" aria-hidden="true">Company <input name="company" tabindex="-1" autocomplete="off" /></label>
+            {solo
+              ? <input type="hidden" name="discipline" value={k.disciplines[0]} />
+              : <fieldset>
+                  <legend>{base.apply.discipline}</legend>
+                  <div class="methods">
+                    {k.disciplines.map((m, i) => <label><input type="radio" name="discipline" value={m} checked={i === 0} /><span>{m}</span></label>)}
+                  </div>
+                </fieldset>}
+            <fieldset aria-describedby="e-level">
+              <legend>{base.apply.level}</legend>
+              <div class="methods methods--4">
+                {base.apply.levels.map(([v, t]) => <label><input type="radio" name="level" value={v} data-level /><span>{t}</span></label>)}
+              </div>
+              <span class="err" id="e-level" aria-live="polite"></span>
+            </fieldset>
+            <label class="fl" for="f-msg">{base.apply.message} <small>{base.apply.optional}</small>
+              <textarea class="in" id="f-msg" name="msg" rows="3" placeholder={base.apply.messagePh}></textarea>
+            </label>
+            <details class="promo" data-promo>
+              <summary>{base.apply.promo.toggle}</summary>
+              <div class="promo__row">
+                <label class="sr-only" for="f-promo">{base.apply.promo.label}</label>
+                <input class="in" id="f-promo" name="promo" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="e-promo" />
+                <button class="promo__btn" type="button" data-promo-apply>{base.apply.promo.apply}</button>
+              </div>
+              <span class="promo__msg" id="e-promo" aria-live="polite" data-promo-msg></span>
+            </details>
+            <button class="submit" type="submit">{base.apply.submit} <span aria-hidden="true">→</span></button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 13 FAQ ================= -->
+    <section class="sec lt faq" id="faq" aria-labelledby="h-faq" data-reveal>
+      <div class="grain" data-grain="L" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="kicker"><span class="kicker__n">13</span>{base.faq.kicker}</p>
+        <h2 class="h2" id="h-faq">{base.faq.h2}<Doodle name="bulb" class="doodle--in" /></h2>
+        <div class="faq__list">
+          {k.faq.map((q) => (
+            <details class:list={{ 'faq--todo': q.todo }}>
+              <summary><span>{q.q}</span><span aria-hidden="true">+</span></summary>
+              <p>{q.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sec dk foot">
+    <div class="wrap foot__wrap">
+      <div class="foot__l">
+        <Logo class="logo--xl" alt="BAS CAMP" sizes="(min-width: 900px) 200px, 150px" />
+        <p class="foot__c">Instagram <a href={rider.instagramUrl} {...ext}>@{rider.instagram}</a><br /><a href={rider.phoneHref}>{rider.phone}</a> · <a href={`mailto:${rider.email}`}>{rider.email}</a></p>
+      </div>
+      <div class="foot__r">
+        <p>{k.full} · {k.dates.short}</p>
+        <a href="/#camps">All camps</a>
+        <a href="/">{base.footer.back}</a>
+        <a class="totop" href="#top">{base.footer.toTop}</a>
+      </div>
+    </div>
+  </footer>
+
+  <a class="ticket" href="#apply" data-sticky aria-label={`${base.apply.submit}: ${k.dates.sticky}, ${k.price}`}>
+    <span class="ticket__d">{k.dates.sticky}</span>
+    <span class="ticket__p">{k.price}</span>
+    <span class="ticket__go">{base.sticky.cta}</span>
+  </a>
+</div>
+<script>
+  import '../scripts/camp';
+</script>
+</Base>

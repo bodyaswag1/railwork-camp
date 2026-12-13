@@ -72,14 +72,15 @@ export const brand = {
   logoAlt: 'BAS — Ilia Baskakov, back to the cover',
 };
 
-/** the eight pages of the magazine, in reading order */
+/** the pages of the magazine, in reading order */
 export const pages = [
   { id: 'cover', num: '01', title: 'Ilia Baskakov', stageNote: 'cover!', head: 'dark' },
   { id: 'ilia', num: '02', title: 'The rider', stageNote: '20 years', head: 'light' },
   { id: 'next-camp', num: '03', title: 'Next camp', stageNote: 'italy!', head: 'red' },
-  { id: 'coaching', num: '04', title: 'The coach', stageNote: 'watch.', head: 'dark' },
-  { id: 'progress', num: '05', title: 'Student progress', stageNote: 'proof', head: 'light' },
-  { id: 'train', num: '06', title: 'Train with Ilia', stageNote: 'your call', head: 'dark' },
+  { id: 'camps', num: '04', title: 'All camps', stageNote: 'pick one', head: 'light' },
+  { id: 'coaching', num: '05', title: 'The coach', stageNote: 'watch.', head: 'dark' },
+  { id: 'progress', num: '06', title: 'Student progress', stageNote: 'proof', head: 'light' },
+  { id: 'train', num: '07', title: 'Train with Ilia', stageNote: 'your call', head: 'dark' },
 ] as const;
 export const pageIndex = (id: (typeof pages)[number]['id']) => pages.findIndex((p) => p.id === id);
 
@@ -297,6 +298,18 @@ export const nextCamp = {
   cta: 'Explore BAS CAMP',
   photoAlt: '',
   note: 'see you there',
+};
+
+// ---------------------------------------------------------------- 04 camp calendar (rows: `calendar` in camps.ts)
+export const campsPage = {
+  kicker: 'Camp calendar',
+  h2: ['Pick your', 'mountain.'],
+  note: 'winter 26/27',
+  sub: 'Every camp: coaching with Ilia, your mistakes on video every evening, a plan to take home.',
+  open: 'See camp',
+  soldOut: 'Sold out',
+  ask: 'Ask if a spot opens',
+  label: 'BAS CAMP dates, winter 2026/27',
 };
 
 // ---------------------------------------------------------------- 08 final call

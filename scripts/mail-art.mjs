@@ -45,34 +45,42 @@ html, body { background: transparent; }
 const arrow = (color, style) => `<svg viewBox="0 0 80 50" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;${style}"><path d="M6 44 C 20 14, 46 6, 70 12 M58 4 L 72 12 L 60 24"/></svg>`;
 const logo = (w, style) => `<img src="${url('public/mail/logo.png')}" style="position:absolute;width:${w}px;${style}">`;
 
-const pieces = {
-  // the rider's poster: 560 wide in the mail
-  'hero.jpg': { w: 560, h: 400, html: `<div class="art dk grain" style="width:560px;height:400px">
+// the rider's poster (560 wide in the mail) and Ilia's strip, one pair per camp: hero.jpg / strip.png are Livigno,
+// hero-<slug>.jpg / strip-<slug>.png the camps in src/content/camps.ts
+const hero = (c) => ({ w: 560, h: 400, html: `<div class="art dk grain" style="width:560px;height:400px">
     ${logo(48, 'left:22px;top:16px')}
-    <p class="wide pk" style="position:absolute;right:22px;top:26px;font-size:10px;text-align:right;line-height:1.6">Issue 01 · Winter 26/27<br><span class="ice">Snowboard + Ski</span></p>
+    <p class="wide pk" style="position:absolute;right:22px;top:26px;font-size:10px;text-align:right;line-height:1.6">${c.issue ?? 'Issue 01 · Winter 26/27'}<br><span class="ice">${c.tag}</span></p>
     <div style="position:absolute;right:22px;top:84px;width:238px;rotate:3.5deg;background:#E1EFFA;padding:7px 7px 30px;box-shadow:4px 6px 0 rgba(0,0,0,.45)">
       <img src="${url('public/mail/crew.jpg')}" style="display:block;width:100%;filter:contrast(1.05) saturate(.9)">
       <p class="marker" style="position:absolute;left:16px;bottom:5px;font-family:'Most Wazted';font-size:18px;color:#101314">the crew</p>
       <span style="position:absolute;left:72px;top:-11px;width:96px;height:22px;background:rgba(225,239,250,.78);rotate:-5deg;box-shadow:0 1px 2px rgba(0,0,0,.2)"></span>
     </div>
-    <div style="position:absolute;right:-4px;top:52px;width:84px;height:84px;rotate:-12deg">${starburst}
-      <p class="cond ice" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px;line-height:.85;padding-top:2px">15<br>spots</p></div>
+    ${c.spots ? `<div style="position:absolute;right:-4px;top:52px;width:84px;height:84px;rotate:-12deg">${starburst}
+      <p class="cond ice" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px;line-height:.85;padding-top:2px">${c.spots}<br>spots</p></div>` : ''}
     <h1 class="cond" style="position:absolute;left:22px;top:100px;font-size:57px"><span class="ice">See you</span><br><span class="pk">on the<br>mountain.</span></h1>
     ${doodle('horns', '#FF94E3', 'left:192px;top:92px;width:40px;height:54px;rotate:-12deg')}
     ${arrow('#FF94E3', 'left:178px;top:158px;width:62px;height:38px;rotate:-6deg')}
-    <p class="cond ice" style="position:absolute;left:22px;top:282px;font-size:38px">23—27 <span class="pk">Dec</span> 2026</p>
-    <p class="wide" style="position:absolute;left:22px;top:322px;font-size:10px;color:#E1EFFA;opacity:.8">Livigno · Italian Alps</p>
+    <p class="cond ice" style="position:absolute;left:22px;top:282px;font-size:38px">${c.d} <span class="pk">${c.m}</span> ${c.y}</p>
+    <p class="wide" style="position:absolute;left:22px;top:322px;font-size:10px;color:#E1EFFA;opacity:.8">${c.where}</p>
     <span class="stamp pk" style="left:300px;top:318px;font-size:14px;rotate:-7deg;background:rgba(16,19,20,.6)">Application in ✓</span>
     <div class="torn"></div>
-  </div>` },
-  // Ilia's email: a short strip
-  'strip.png': { w: 560, h: 104, html: `<div class="art dk grain" style="width:560px;height:104px">
+  </div>` });
+const strip = (place, horns = false) => ({ w: 560, h: 104, html: `<div class="art dk grain" style="width:560px;height:104px">
     ${logo(46, 'left:22px;top:14px')}
-    <p class="cond" style="position:absolute;left:84px;top:30px;font-size:40px"><span class="ice">BAS CAMP</span> <span class="pk">Italy</span></p>
-    ${doodle('horns', '#FF94E3', 'left:338px;top:24px;width:32px;height:42px;rotate:-10deg')}
+    <p class="cond" style="position:absolute;left:84px;top:30px;font-size:40px"><span class="ice">BAS CAMP</span> <span class="pk">${place}</span></p>
+    ${horns ? doodle('horns', '#FF94E3', 'left:338px;top:24px;width:32px;height:42px;rotate:-10deg') : ''}
     <span class="stamp pk" style="right:24px;top:30px;font-size:13px;rotate:-6deg">New rider ✓</span>
     <div class="torn"></div>
-  </div>` },
+  </div>` });
+const camps = [
+  { slug: 'soelden', place: 'Sölden', tag: 'Snowboard', d: '22—28', m: 'Feb', y: '2027', where: 'Sölden · Ötztal, Austria' },
+  { slug: 'laax', place: 'LAAX', tag: 'Snowboard', d: '24—28', m: 'Mar', y: '2027', where: 'LAAX · Swiss Alps' },
+  { slug: 'hintertux', place: 'Hintertux', tag: 'Snowboard', d: '30.4—6.5', m: 'Spring', y: '2027', where: 'Hintertux Glacier · Tyrol, Austria' },
+];
+
+const pieces = {
+  'hero.jpg': hero({ tag: 'Snowboard + Ski', spots: '15', d: '23—27', m: 'Dec', y: '2026', where: 'Livigno · Italian Alps' }),
+  'strip.png': strip('Italy', true),
   // the end of the mail: torn ice edge into night, a barcode
   'footer.png': { w: 560, h: 92, html: `<div class="art dk grain" style="width:560px;height:92px">
     <div style="position:absolute;left:0;right:0;top:-1px;height:16px;background:#E1EFFA;clip-path:${TORN_DOWN}"></div>
@@ -85,6 +93,10 @@ const pieces = {
     ${doodle('horns', '#101314', 'left:128px;top:16px;width:52px;height:68px;rotate:12deg')}
   </div>` },
 };
+for (const c of camps) {
+  pieces[`hero-${c.slug}.jpg`] = hero({ ...c, issue: 'BAS CAMP · Winter 26/27' });
+  pieces[`strip-${c.slug}.png`] = strip(c.place);
+}
 for (const n of [1, 2, 3]) {
   pieces[`n${n}.png`] = { w: 52, h: 52, transparent: true, html: `<div class="art" style="width:52px;height:52px;rotate:${[-8, 6, -4][n - 1]}deg">${starburst}
     <p class="cond ice" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;padding:3px 0 0 1px">${n}</p></div>` };

@@ -4,6 +4,7 @@
 // starburst numbers, signature, footer) are images baked by scripts/mail-art.mjs into public/mail/, since
 // mail apps drop SVG and most web fonts. Preview both mails with `npm run mail:preview`.
 import { camp, campMail as m, rider } from '../content/site.js';
+import { campByName } from '../content/camps.js';
 import { type Application, chatName, chatUrl, firstName, levelText } from '../lib/apply.js';
 
 export type Mail = { subject: string; html: string; text: string };
@@ -88,17 +89,31 @@ const h2 = (s: string) => `<h2 style="margin:10px 0 18px;${COND}font-size:34px;l
 
 const shown = (a: Application) => ({ first: firstName(a.name), chat: chatName(a.chat), level: levelText(a.level) });
 
+/** the camp an application is for: Livigno (/camp) unless it names one of the camps in camps.ts */
+function campOf(a: Application) {
+  const k = campByName(a.camp);
+  if (!k) return { full: camp.full, where: m.rider.where, when: camp.datesLong, price: camp.price, path: '/camp', hero: 'hero.jpg', strip: 'strip.png', place: 'Italy', pay: m.rider.pay, payNote: m.rider.payNote, intro: m.rider.intro, dm: null };
+  return {
+    full: k.full, where: k.mail.where, when: k.dates.long, price: k.price, path: `/${k.slug}`, hero: `hero-${k.slug}.jpg`, strip: `strip-${k.slug}.png`, place: k.place,
+    // TODO(payment): reservation fee and due date for these camps
+    pay: [['Price', `${k.price}, everything on the camp page included`], ['How to pay', 'I’ll send you the details in the chat']] as [string, string][],
+    payNote: m.rider.payNote,
+    intro: [`This is Ilia. Your application for ${k.full} just landed in my inbox, and honestly, it made my day. Thank you for wanting to ride with us!`],
+    dm: k,
+  };
+}
+
 // ---------------------------------------------------------------- to the rider, from Ilia
 export function riderMail(a: Application): Mail {
-  const r = m.rider, s = shown(a);
+  const r = m.rider, s = shown(a), c = campOf(a);
   const list: Row[] = [
-    [r.rows.camp, camp.full],
-    [r.rows.where, r.where],
-    [r.rows.when, camp.datesLong],
+    [r.rows.camp, c.full],
+    [r.rows.where, c.where],
+    [r.rows.when, c.when],
     [r.rows.discipline, a.discipline],
     [r.rows.level, s.level],
     [r.rows.chat, `${s.chat} · ${a.handle}`],
-    [r.rows.price, camp.price],
+    [r.rows.price, c.price],
   ];
   if (a.msg) list.push([r.rows.msg, a.msg]);
   if (a.promo) list.push([r.rows.promo, a.promo]);
@@ -114,15 +129,15 @@ export function riderMail(a: Application): Mail {
   ${button(m.channelUrl, r.channel.cta)}
 </td></tr></table>` : '';
 
-  const top = `<a href="${m.site}/camp"><img src="${img('hero.jpg')}" width="560" alt="BAS CAMP Italy, 23–27 December 2026. See you on the mountain. Application in." style="display:block;border:0;width:100%;max-width:560px;height:auto;"></a>`;
+  const top = `<a href="${m.site}${c.path}"><img src="${img(c.hero)}" width="560" alt="${esc(`${c.full}, ${c.when}. See you on the mountain. Application in.`)}" style="display:block;border:0;width:100%;max-width:560px;height:auto;"></a>`;
   const inner = `<table ${T}><tr><td style="padding:22px 30px 6px;" class="px">
   <h1 class="h1" style="margin:0 0 18px;${COND}font-size:52px;line-height:48px;color:${C.night};">${esc(r.hi)} <span style="background:${C.pink};padding:0 8px;">${esc(s.first)}!</span> 👋</h1>
-  ${r.intro.map((x) => p(esc(x), 'font-size:17px;line-height:26px;')).join('')}
+  ${c.intro.map((x) => p(esc(x), 'font-size:17px;line-height:26px;')).join('')}
   ${ticket(r.cardTitle, list, r.cardStamp)}
   ${h2(r.nextTitle)}
   <table ${T} style="margin:0 0 8px;">${steps}</table>
-  ${box(`${r.payTitle} · ${camp.price}`, r.pay)}
-  ${small(esc(r.payNote), 'margin-bottom:26px;')}
+  ${box(`${r.payTitle} · ${c.price}`, c.pay)}
+  ${small(esc(c.payNote), 'margin-bottom:26px;')}
   ${p(esc(r.levels))}
   ${channel}
   ${p(`${esc(r.programme)} <a href="${m.programme}" style="color:${C.red};font-weight:800;">${esc(r.programmeCta)} →</a>`)}
@@ -136,14 +151,14 @@ export function riderMail(a: Application): Mail {
       <a href="${rider.instagramUrl}" style="color:${C.red};font-weight:800;text-decoration:none;">@${esc(rider.instagram)}</a>
     </td>
   </tr></table>
-  ${small(`${esc(r.footer)} <a href="${m.site}/camp" style="color:${C.grey};">bascamp.world/camp</a>`, 'font-size:12px;line-height:18px;border-top:2px solid ' + C.night + ';padding-top:14px;margin-bottom:22px;')}
+  ${small(`${esc(r.footer)} <a href="${m.site}${c.path}" style="color:${C.grey};">bascamp.world${c.path}</a>`, 'font-size:12px;line-height:18px;border-top:2px solid ' + C.night + ';padding-top:14px;margin-bottom:22px;')}
 </td></tr></table>`;
 
   const text = [
-    `${r.hi} ${s.first}! 👋`, '', ...r.intro, '',
+    `${r.hi} ${s.first}! 👋`, '', ...c.intro, '',
     r.cardTitle.toUpperCase(), ...list.map(([k, v]) => `${k}: ${v}`),
     '', r.nextTitle.toUpperCase(), ...r.next.map((f, i) => `${i + 1}. ${f(s.chat, a.handle).replace(/<\/?b>/g, '')}`),
-    '', `${r.payTitle.toUpperCase()} · ${camp.price}`, ...r.pay.map(([k, v]) => `${k}: ${v}`), r.payNote,
+    '', `${r.payTitle.toUpperCase()} · ${c.price}`, ...c.pay.map(([k, v]) => `${k}: ${v}`), c.payNote,
     '', r.levels,
     ...(m.channelUrl ? ['', `${r.channel.body} ${m.channelUrl}`] : []),
     '', `${r.programme} ${m.programme}`, '', r.questions, '', r.bye, r.sign,
@@ -153,10 +168,27 @@ export function riderMail(a: Application): Mail {
   return { subject: r.subject(s.first), html: frame(r.preheader, top, inner), text };
 }
 
+/** Ilia's ready message for the camps in camps.ts (Livigno's is campMail.dm) */
+function campDm(k: NonNullable<ReturnType<typeof campByName>>, first: string, discipline: string, level: string) {
+  return [
+    `Hey ${first}! It’s Ilia from BAS CAMP 🤙 Got your application for ${k.place}, thanks for wanting to ride with us!`,
+    '',
+    'Quick rundown:',
+    `🏔 ${k.full}, ${k.dates.long}`,
+    `🏂 ${k.coachedDays} coached days on the mountain, in a group by level (${discipline.toLowerCase()}, ${level.toLowerCase()}), video review every evening`,
+    `🏨 ${k.cost.included.filter((t) => /night|breakfast|ski pass|spa|entry|academy/i.test(t)).map((t) => (/^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t)).join(', ')}`,
+    `💶 ${k.price}`,
+    '',
+    'To lock in your spot: [reservation fee and how to pay]',
+    '',
+    'Any questions, fire away. Happy to help!',
+  ].join('\n');
+}
+
 // ---------------------------------------------------------------- to Ilia
 export function iliaMail(a: Application, at = new Date()): Mail {
-  const r = m.ilia, s = shown(a);
-  const dm = m.dm.text(s.first, a.discipline, s.level);
+  const r = m.ilia, s = shown(a), c = campOf(a);
+  const dm = c.dm ? campDm(c.dm, s.first, a.discipline, s.level) : m.dm.text(s.first, a.discipline, s.level);
   const open = chatUrl(a.chat, a.handle, dm);
   const when = at.toLocaleString('ru-RU', { timeZone: 'Europe/Vienna', dateStyle: 'medium', timeStyle: 'short' });
   const list: Row[] = [
@@ -170,11 +202,11 @@ export function iliaMail(a: Application, at = new Date()): Mail {
   if (a.promo) list.push([r.rows.promo, a.promo]);
   list.push([r.rows.at, when]);
 
-  const top = `<img src="${img('strip.png')}" width="560" alt="BAS CAMP Italy · new rider" style="display:block;border:0;width:100%;max-width:560px;height:auto;">`;
+  const top = `<img src="${img(c.strip)}" width="560" alt="${esc(`BAS CAMP ${c.place} · new rider`)}" style="display:block;border:0;width:100%;max-width:560px;height:auto;">`;
   // Archivo has no Cyrillic: the Russian headings use the bold sans
   const inner = `<table ${T}><tr><td style="padding:22px 28px 8px;" class="px">
   <h1 style="margin:0 0 18px;font-family:${FONT};font-weight:900;font-size:28px;line-height:32px;text-transform:uppercase;color:${C.night};">${esc(r.title)}<br><span style="background:${C.pink};padding:0 6px;">${esc(a.name)}</span></h1>
-  ${ticket(camp.full, list)}
+  ${ticket(c.full, list)}
   ${button(open, r.open[a.chat])}
   ${small(esc(r.openNote[a.chat]), 'margin-bottom:24px;')}
   <h2 style="margin:0 0 6px;font-family:${FONT};font-weight:900;font-size:20px;line-height:24px;text-transform:uppercase;color:${C.night};"><span style="border-bottom:4px solid ${C.red};">${esc(r.readyTitle)}</span></h2>

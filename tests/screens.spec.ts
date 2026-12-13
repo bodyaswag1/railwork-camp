@@ -4,7 +4,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import fs from 'node:fs';
 
-const pages = ['cover', 'ilia', 'next-camp', 'coaching', 'progress', 'train'];
+const pages = ['cover', 'ilia', 'next-camp', 'camps', 'coaching', 'progress', 'train'];
 const sizes = [
   { name: 'phone', width: 390, height: 844, dsf: 3, mobile: true },
   { name: 'desktop', width: 1440, height: 900, dsf: 1, mobile: false },
@@ -50,14 +50,16 @@ for (const s of sizes) {
       }
     });
   }
-  test(`camp ${s.name}`, async ({ browser }) => {
-    // full-page shots at 3× go past the GPU texture limit and tile; 1× is enough to check layout
-    const ctx = await browser.newContext({ viewport: { width: s.width, height: s.height }, deviceScaleFactor: 1, isMobile: s.mobile });
-    const page = await ctx.newPage();
-    await page.goto('/camp');
-    await page.waitForLoadState('networkidle');
-    await page.screenshot({ path: `shots/screens/${s.name}-camp.png`, fullPage: true });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-    await ctx.close();
-  });
+  for (const path of ['/camp', '/soelden', '/laax', '/hintertux']) {
+    test(`${path.slice(1)} ${s.name}`, async ({ browser }) => {
+      // full-page shots at 3× go past the GPU texture limit and tile; 1× is enough to check layout
+      const ctx = await browser.newContext({ viewport: { width: s.width, height: s.height }, deviceScaleFactor: 1, isMobile: s.mobile });
+      const page = await ctx.newPage();
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      await page.screenshot({ path: `shots/screens/${s.name}-${path.slice(1)}.png`, fullPage: true });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      await ctx.close();
+    });
+  }
 }

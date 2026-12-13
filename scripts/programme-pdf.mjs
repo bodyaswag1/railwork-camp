@@ -2,9 +2,20 @@
 // four A4 sheets in the site's own type, colours and marker layer, printed with Playwright's Chromium.
 //   node scripts/programme-pdf.mjs            → the PDF
 //   node scripts/programme-pdf.mjs --shots    → also shots/programme/page-N.png to look at
+//   node scripts/programme-pdf.mjs --camp=laax → public/BAS-CAMP-laax-training-programme.pdf (soelden, laax, hintertux)
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 import fs from 'node:fs';
+
+// which camp the cover and the last sheet name (the four steps are the same everywhere)
+const CAMPS = {
+  livigno: { line: 'Snowboard + ski training camp · Livigno, Italy · 23—27 Dec 2026', split: 'First we split riders into snowboarders and skiers, then by riding level.', stamp: 'Snowboard + ski · all levels', out: 'BAS CAMP Issue 01: three coached days, video review every evening, and a plan to take home.', when: '23—27 Dec 2026', where: 'Livigno, Italy', join: 'bascamp.world/camp', riders: '15 riders', file: 'public/BAS-CAMP-training-programme.pdf' },
+  soelden: { line: 'Snowboard training camp · Sölden, Austria · 22—28 Feb 2027', split: 'We split riders by riding level.', stamp: 'Snowboard · all levels', out: 'BAS CAMP Sölden: four coached days, video review every evening, and a plan to take home.', when: '22—28 Feb 2027', where: 'Sölden, Austria', join: 'bascamp.world/soelden', riders: '', file: 'public/BAS-CAMP-soelden-training-programme.pdf' },
+  laax: { line: 'Snowboard training camp · LAAX, Switzerland · 24—28 Mar 2027', split: 'We split riders by riding level.', stamp: 'Snowboard · all levels', out: 'BAS CAMP LAAX: three coached days, video review every evening, and a plan to take home.', when: '24—28 Mar 2027', where: 'LAAX, Switzerland', join: 'bascamp.world/laax', riders: '', file: 'public/BAS-CAMP-laax-training-programme.pdf' },
+  hintertux: { line: 'Spring snowboard camp · Hintertux, Austria · 30 Apr—6 May 2027', split: 'We split riders by riding level.', stamp: 'Snowboard · all levels', out: 'BAS CAMP Hintertux: four coached days, video review every evening, and a plan to take home.', when: '30 Apr—6 May 2027', where: 'Hintertux, Austria', join: 'bascamp.world/hintertux', riders: '', file: 'public/BAS-CAMP-hintertux-training-programme.pdf' },
+};
+const K = CAMPS[(process.argv.find((a) => a.startsWith('--camp=')) ?? '--camp=livigno').slice(7)];
+if (!K) throw new Error(`unknown camp; one of ${Object.keys(CAMPS).join(', ')}`);
 
 const b64 = (file, mime) => `data:${mime};base64,${fs.readFileSync(file).toString('base64')}`;
 const jpg = async (file, width, opts = {}) => `data:image/jpeg;base64,${(await sharp(file).resize({ width, ...opts }).jpeg({ quality: 82, mozjpeg: true }).toBuffer()).toString('base64')}`;
@@ -135,7 +146,7 @@ h1, h2, h3, p { margin: 0; }
   <span class="crop" style="right:8mm;bottom:8mm;border-bottom-width:.4mm;border-right-width:.4mm"></span>
   <img class="cover__logo" src="${logo}" alt="BAS CAMP">
   <span class="stamp" style="left:66mm;top:30mm;rotate:-7deg;color:var(--pink)">Issue 01 · Winter 26/27</span>
-  <p class="cover__k wide">Snowboard + ski training camp · Livigno, Italy · 23—27 Dec 2026</p>
+  <p class="cover__k wide">${K.line}</p>
   <h1 class="disp"><span>Training</span><span>programme.${mark(dblD, 'left:0;bottom:-3.2mm;width:100%;height:4.6mm', '#E1EFFA', 4, '0 0 100 16')}</span></h1>
   <p class="cover__tag">Understand your riding. <em>Know what to train next.</em></p>
   <div class="cover__intro">
@@ -160,17 +171,17 @@ h1, h2, h3, p { margin: 0; }
     'The materials help you understand in advance how the movements work, what to pay attention to and what to expect in training. Watch an explanation at your own pace and come back to the parts that raise questions.',
   ])}
   ${step('02', 'Find your starting point', 'First runs', [
-    'On the slope the coach watches how you ride: what already works, where control is missing and which habits hold your progress back. If it’s your first time on a snowboard or skis, we start with the basics.',
+    `On the slope the coach watches how you ride: what already works, where control is missing and which habits hold your progress back. If it’s your first time${K.riders ? ' on a snowboard or skis' : ' on a snowboard'}, we start with the basics.`,
     'What you feel while riding doesn’t always match how you actually move. Even a confident rider can go years without noticing a mistake. The coach helps you see it, explains how it affects your riding and decides what to work on first.',
   ])}
   ${step('03', 'Work in a group at your level', 'Training', [
-    'First we split riders into snowboarders and skiers, then by riding level. Beginners learn the basics; more experienced riders work on their technique and new elements.',
+    `${K.split} Beginners learn the basics; more experienced riders work on their technique and new elements.`,
     'The group has a shared theme and exercises you practise together. Everyone still gets feedback on their own attempts. When the coach spots a specific mistake, he picks an exercise that helps fix it.',
   ])}
   <span class="note marker" style="right:17mm;top:43mm;rotate:4deg">homework first</span>
   <span class="note marker" style="right:17mm;top:110.5mm;rotate:-3deg">honest look</span>
   <span class="note marker" style="right:17mm;top:184mm;rotate:4deg">your level</span>
-  <span class="stamp" style="left:52mm;bottom:27mm;rotate:-3deg;color:var(--red)">Snowboard + ski · all levels</span>
+  <span class="stamp" style="left:52mm;bottom:27mm;rotate:-3deg;color:var(--red)">${K.stamp}</span>
   ${splat('#BA1422', '#101314', 'right:18mm;bottom:22mm;width:34mm;height:24mm')}
   ${foot(2)}
 </div>
@@ -213,17 +224,17 @@ h1, h2, h3, p { margin: 0; }
   <figure class="print" style="left:20mm;top:158mm;width:72mm;height:50mm;rotate:-2.5deg"><span class="tape" style="left:30%;top:-2.6mm;width:40%;rotate:3deg"></span><img src="${photoCrew}" alt=""><figcaption>same crew</figcaption></figure>
   <figure class="print" style="left:100mm;top:162mm;width:62mm;height:45mm;rotate:3deg"><span class="tape" style="left:32%;top:-2.6mm;width:36%;rotate:-4deg"></span><img src="${photoCoach}" alt=""><figcaption>on the slope</figcaption></figure>
   ${mark(burstD, 'left:170mm;top:164mm;width:17mm;height:17mm', '#BA1422', 3)}
-  <span class="stamp" style="left:163mm;top:190mm;rotate:-8deg;color:var(--night);font-size:7.4pt">15 riders</span>
+  ${K.riders ? `<span class="stamp" style="left:163mm;top:190mm;rotate:-8deg;color:var(--night);font-size:7.4pt">${K.riders}</span>` : ''}
   <div class="out">
     <h3 class="disp">See you on the mountain.</h3>
-    <p>BAS CAMP Issue 01: three coached days, video review every evening, and a plan to take home.</p>
-    <dl><div><dt>When</dt><dd>23—27 Dec 2026</dd></div><div><dt>Where</dt><dd>Livigno, Italy</dd></div><div><dt>Join</dt><dd>bascamp.world/camp</dd></div></dl>
+    <p>${K.out}</p>
+    <dl><div><dt>When</dt><dd>${K.when}</dd></div><div><dt>Where</dt><dd>${K.where}</dd></div><div><dt>Join</dt><dd>${K.join}</dd></div></dl>
   </div>
   ${foot(4)}
 </div>
 </body></html>`;
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined });
 const page = await browser.newPage({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 2 });
 await page.setContent(html, { waitUntil: 'load' });
 await page.evaluate(() => document.fonts.ready);
@@ -239,6 +250,6 @@ if (process.argv.includes('--shots')) {
   const n = await page.locator('.sheet').count();
   for (let i = 0; i < n; i++) await page.locator('.sheet').nth(i).screenshot({ path: `shots/programme/page-${i + 1}.png` });
 }
-await page.pdf({ path: 'public/BAS-CAMP-training-programme.pdf', format: 'A4', printBackground: true, preferCSSPageSize: true });
+await page.pdf({ path: K.file, format: 'A4', printBackground: true, preferCSSPageSize: true });
 await browser.close();
-console.log('public/BAS-CAMP-training-programme.pdf', Math.round(fs.statSync('public/BAS-CAMP-training-programme.pdf').size / 1024), 'KB');
+console.log(K.file, Math.round(fs.statSync(K.file).size / 1024), 'KB');

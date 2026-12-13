@@ -549,3 +549,28 @@ fieldset[aria-invalid='true'] .methods span { border-color: var(--park-signal); 
 .crew__horns { position: absolute; right: var(--side); top: clamp(64px, 10vw, 128px); --dh: clamp(120px, 13vw, 190px); rotate: 10deg; }
 @media (max-width: 899px) { .crew__horns { display: none; } }
 .notebook__h .doodle--in { height: .7em; }
+
+/* ---------- camps from camps.ts (/soelden, /laax, /hintertux) ---------- */
+/* where we stay: the where-we-ride spread, mirrored, with the hotel's facts as a ticket-stub list */
+.stay__facts { margin: 28px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; border-top: 5px solid var(--night-run); }
+.stay__facts div { display: flex; flex-direction: column; gap: 3px; padding: 10px 0; border-bottom: 1.5px solid var(--night-run); }
+.stay__facts dt { order: 2; font-size: 13px; line-height: 1.35; color: var(--lift-tower); }
+.stay__facts dd { margin: 0; font-family: var(--font-display); font-weight: 900; font-stretch: 75%; font-size: clamp(20px, 2vw, 28px); line-height: .95; text-transform: uppercase; color: var(--park-signal); }
+@media (min-width: 900px) {
+  .stay .ride__wrap { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+  .stay .ride__info { order: 2; }
+}
+/* a camp-life card with no photo yet: a printed tile in the graffiti face */
+.act__tile { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; aspect-ratio: 4 / 3; padding: 0 8%; background: var(--park-signal); color: var(--airbag-ice); overflow: hidden; }
+.act__tile span { font-family: var(--font-graffiti); font-size: clamp(56px, 7vw, 96px); line-height: .9; }
+.act__tile span + span { font-family: var(--font-display); font-weight: 900; font-stretch: 62%; font-size: clamp(30px, 3.6vw, 52px); line-height: .9; text-transform: uppercase; color: var(--goggle-tint); }
+/* one coach: photo beside the facts on wide screens */
+@media (min-width: 900px) {
+  .spread--solo { grid-template-columns: minmax(0, 1fr); }
+  .ch--solo { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 5vw; align-items: start; }
+  .ch--solo .ch__media { width: 100%; }
+}
+/* long dates (30.4—6.5) on the poster */
+.poster__date--long .poster__dd { font-size: clamp(58px, 17vw, 170px); white-space: nowrap; }
+@media (min-width: 900px) { .poster__date--long .poster__dd { font-size: min(9.5vw, 17svh); } }
+.sched__caveat { margin: 14px 0 0; font-size: 15px; font-weight: 600; color: var(--lift-tower); }

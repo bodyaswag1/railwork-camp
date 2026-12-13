@@ -101,6 +101,8 @@ const promoInput = form.querySelector<HTMLInputElement>('#f-promo')!;
 const promoMsg = form.querySelector<HTMLElement>('[data-promo-msg]')!;
 const promoBtn = form.querySelector<HTMLButtonElement>('[data-promo-apply]')!;
 let tried = false;
+// which camp this page sells: /camp is Livigno, /soelden etc. say so on the form
+const campName = form.dataset.camp || camp.full;
 
 const handleLabel = form.querySelector<HTMLElement>('[data-handle-label]')!;
 const handleHint = form.querySelector<HTMLElement>('[data-handle-hint]')!;
@@ -134,7 +136,7 @@ promoBtn.addEventListener('click', async () => {
   if (!endpoint) { promoMsg.textContent = t.promo.saved; return; }
   promoMsg.textContent = t.promo.checking;
   try {
-    const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ code, camp: camp.full }) });
+    const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ code, camp: campName }) });
     const out = await res.json().catch(() => ({}));
     promoMsg.textContent = out.valid ? (typeof out.message === 'string' ? out.message : t.promo.saved) : t.promo.bad;
   } catch { promoMsg.textContent = t.promo.saved; }
@@ -152,7 +154,7 @@ form.addEventListener('submit', async (ev) => {
   const f = fields();
   const body = {
     ...f, handle: cleanHandle(f.chat, f.handle), discipline: field('discipline'),
-    msg: field('msg'), promo: promoCode(), camp: camp.full, company: field('company'),
+    msg: field('msg'), promo: promoCode(), camp: campName, company: field('company'),
   };
   submit.disabled = true; submit.textContent = t.sending;
   try {
@@ -164,7 +166,7 @@ form.addEventListener('submit', async (ev) => {
   } catch {
     // TODO(formEndpoint): the mail isn't set up or didn't go out: hand the application over as a DM instead
     handoffMsg.value = [
-      t.handoff.intro,
+      form.dataset.intro || t.handoff.intro,
       `Name: ${body.name}`,
       `Email: ${body.email}`,
       `${chatName(body.chat)}: ${body.handle}`,
