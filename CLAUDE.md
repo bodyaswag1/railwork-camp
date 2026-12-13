@@ -27,7 +27,7 @@ state, how to ship, and what tends to go wrong.
 | 01 | `cover` | Studio portrait, name, CTAs |
 | 02 | `ilia` | Career stats: a swipeable **pile** of trick prints (GIFs + photos), "2nd · X Games China" card, six facts, three pro boards (157 Pro Model 23/24 · 159 Pro 25/26 · 161 Pro Collage 24/25) |
 | 03 | `next-camp` | Italy poster; on phones Ilia's jump photo fills the space under the button |
-| 04 | `camps` | Camp calendar, one sticker-and-tag row per camp: Livigno and the kids camp are **sold out** (stamp + "ask if a spot opens" → Instagram DM), then Sölden €2,000, LAAX €1,400, Hintertux €1,600. Rows come from `calendar` in `src/content/camps.ts` |
+| 04 | `camps` | Camp calendar, one sticker-and-tag row per camp: Livigno and the kids camp are **sold out** (stamp + "ask if a spot opens" → Instagram DM), then Sölden €1,999, LAAX €1,499, Hintertux €1,499. Rows come from `calendar` in `src/content/camps.ts` |
 | 05 | `coaching` | 20 years riding / 3 coaching, "How a session works", a session GIF (`public/clips/coach-session.gif`) |
 | 06 | `progress` | **Pile** of before/after postcards, easiest first: Katya (beginner, new technique in one session) → Max (beginner, 1 m → 14 m) → Timur (intermediate, never tried the BS rodeo → landed into the airbag in one day, next: snow). Phones show the story on the card; desktop shows it beside the pile |
 | 07 | `train` | Private coaching (€100/h, €300/day, Instagram DM) vs BAS CAMP; Instagram, phone, email and "↑ Back to start" at the foot (this replaced the old 7th page) |

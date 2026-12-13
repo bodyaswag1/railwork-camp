@@ -10,7 +10,7 @@ import type { DoodleName } from './doodles.js';
 import type { PlacePhoto } from './site.js';
 
 export const CAMPS_TODO = {
-  prices: 'TODO: prices may still change (Sölden €2,000, LAAX €1,400, Hintertux €1,600); edit `price` / `priceValue` below',
+  prices: 'TODO: prices may still change (Sölden €1,999, LAAX €1,499, Hintertux €1,499); edit `price` / `priceValue` below',
   areaPhotos: 'TODO: photos of each resort (the "where we ride" prints are our own riding photos for now)',
   bond: 'TODO: swap in our own 007 Elements photos (Bogdan has some); the current ones are from Wikimedia Commons, credited on the page',
   spots: 'TODO: how many spots each camp has (not shown until known)',
@@ -99,8 +99,8 @@ export const camps: CampSpec[] = [
     dates: { long: '22–28 February 2027', short: '22–28 Feb 2027', poster: ['22—28', 'Feb', '2027'], cal: { a: ['22–28', 'Feb'], year: '2027' }, sticky: '22—28 Feb', note: '22—28.02', code: 'BAS 2027 0222 28', start: '2027-02-22', end: '2027-02-28', month: 'Feb' },
     nights: 6,
     coachedDays: 4,
-    price: '€2,000',
-    priceValue: 2000,
+    price: '€1,999',
+    priceValue: 1999,
     title: 'BAS CAMP Sölden: snowboard training camp in the Ötztal, Austria, 22–28 Feb 2027',
     description: 'A week of snowboard coaching with Ilia Baskakov in Sölden, Austria: 4 coached days on two glaciers, a video review of your mistakes every evening, 6 nights with breakfast and dinner, a 4-day ski pass and the 007 Elements James Bond gallery. All levels. 22–28 February 2027.',
     nav: 'Sölden',
@@ -200,7 +200,7 @@ export const camps: CampSpec[] = [
     },
     faq: [
       ...faqBase(),
-      { q: 'What’s included in the €2,000?', a: 'Four days of coaching with Ilia, a video review every evening, a training programme, a 4-day ski pass, 6 nights at the hotel with breakfast and dinner, entry to 007 Elements, a personal guide after camp and prizes for the biggest progress.' },
+      { q: 'What’s included in the €1,999?', a: 'Four days of coaching with Ilia, a video review every evening, a training programme, a 4-day ski pass, 6 nights at the hotel with breakfast and dinner, entry to 007 Elements, a personal guide after camp and prizes for the biggest progress.' },
       { q: 'What’s not included?', a: 'Travel to and from the camp, equipment rental, lunches and drinks, and a ski pass for the free day.' },
       { q: 'Where do we stay?', a: 'In an apartment hotel in Umhausen, in the Ötztal valley below Sölden: rooftop pool, spa, a kitchenette in every apartment. You get the address once your place is confirmed.' },
       { q: 'How do we get from the hotel to the slopes?', a: '[hotel ⇄ Sölden transport]', todo: true },
@@ -222,8 +222,8 @@ export const camps: CampSpec[] = [
     dates: { long: '24–28 March 2027', short: '24–28 Mar 2027', poster: ['24—28', 'Mar', '2027'], cal: { a: ['24–28', 'Mar'], year: '2027' }, sticky: '24—28 Mar', note: '24—28.03', code: 'BAS 2027 0324 28', start: '2027-03-24', end: '2027-03-28', month: 'Mar' },
     nights: 4,
     coachedDays: 3,
-    price: '€1,400',
-    priceValue: 1400,
+    price: '€1,499',
+    priceValue: 1499,
     title: 'BAS CAMP LAAX: snowboard training camp in LAAX, Switzerland, 24–28 Mar 2027',
     description: 'Snowboard coaching with Ilia Baskakov in LAAX, the freestyle capital of the Alps: 3 coached days, an evening at the Freestyle Academy, a video review of your mistakes every evening, 4 nights with breakfast and a 3-day ski pass. All levels. 24–28 March 2027.',
     nav: 'LAAX',
@@ -305,7 +305,7 @@ export const camps: CampSpec[] = [
     faq: [
       ...faqBase(),
       { q: 'Is LAAX only for park riders?', a: 'No. LAAX has more than 200 km of pistes and the parks start with small boxes. Beginners work on turns and control; park riders get the kickers, rails and the pipe.' },
-      { q: 'What’s included in the €1,400?', a: 'Three days of coaching with Ilia, a video review every evening, a training programme, a 3-day ski pass, 4 nights at the hotel with breakfast, an evening at the Freestyle Academy and a personal guide after camp.' },
+      { q: 'What’s included in the €1,499?', a: 'Three days of coaching with Ilia, a video review every evening, a training programme, a 3-day ski pass, 4 nights at the hotel with breakfast, an evening at the Freestyle Academy and a personal guide after camp.' },
       { q: 'What’s not included?', a: 'Travel to and from the camp, equipment rental, lunches, dinners and drinks.' },
       { q: 'Where do we stay?', a: 'In a family-run hotel in Flims, 700 m from the cable car. The free ski bus stops right outside. You get the address once your place is confirmed.' },
       { q: 'How do we get there?', a: 'Fly to Zurich, then train and bus to Flims, or about two hours by car. We help you plan the trip once you’ve applied.' },
@@ -326,8 +326,8 @@ export const camps: CampSpec[] = [
     dates: { long: '30 April – 6 May 2027', short: '30 Apr–6 May 2027', poster: ['30.4—6.5', 'Apr—May', '2027'], cal: { a: ['30', 'Apr'], b: ['6', 'May'], year: '2027' }, sticky: '30 Apr—6 May', note: '30.04—06.05', code: 'BAS 2027 0430 06', start: '2027-04-30', end: '2027-05-06', month: 'Apr' },
     nights: 6,
     coachedDays: 4,
-    price: '€1,600',
-    priceValue: 1600,
+    price: '€1,499',
+    priceValue: 1499,
     title: 'BAS CAMP Hintertux: spring snowboard camp on the Hintertux Glacier, Austria, 30 Apr–6 May 2027',
     description: 'A spring snowboard camp with Ilia Baskakov on the Hintertux Glacier, Austria’s only ski area open 365 days a year: 4 coached days, a video review of your mistakes every evening, 6 nights with breakfast and spa, a 4-day ski pass. All levels. 30 April – 6 May 2027.',
     nav: 'Hintertux',
@@ -410,7 +410,7 @@ export const camps: CampSpec[] = [
     faq: [
       ...faqBase(),
       { q: 'Is there still snow in May?', a: 'Yes. The Hintertux Glacier is open 365 days a year and goes up to 3,250 m. Spring snow is firm in the morning and soft after lunch, so we start early.' },
-      { q: 'What’s included in the €1,600?', a: 'Four days of coaching with Ilia, a video review every evening, a training programme, a 4-day ski pass, 6 nights at the hotel with breakfast and spa, and a personal guide after camp.' },
+      { q: 'What’s included in the €1,499?', a: 'Four days of coaching with Ilia, a video review every evening, a training programme, a 4-day ski pass, 6 nights at the hotel with breakfast and spa, and a personal guide after camp.' },
       { q: 'What’s not included?', a: 'Travel to and from the camp, equipment rental, lunches, dinners and drinks, and a ski pass for the rest day.' },
       { q: 'Where do we stay?', a: 'In a four-star family hotel in Juns, in the Tux valley, 5 km from the glacier cable car. You get the address once your place is confirmed.' },
       { q: 'How do we get from the hotel to the slopes?', a: '[hotel ⇄ glacier transport]', todo: true },
@@ -445,15 +445,15 @@ export type CalendarEntry = {
 };
 
 export const calendar: CalendarEntry[] = [
-  { id: 'livigno', place: 'Livigno', country: 'Italy', when: { a: ['23–27', 'Dec'], year: '2026' }, what: 'Snowboard + ski · 3 coached days · karting', price: livigno.price, href: rider.dmUrl, status: 'soldout', label: livigno.full, icon: 'crown', short: 'Snowboard + ski · ice karting' },
+  { id: 'livigno', place: 'Livigno', country: 'Italy', when: { a: ['23–27', 'Dec'], year: '2026' }, what: 'Snowboard + ski · 3 coached days · Ice karting', price: livigno.price, href: rider.dmUrl, status: 'soldout', label: livigno.full, icon: 'crown', short: 'Snowboard + ski' },
   // TODO(kids): place and exact dates
-  { id: 'kids', place: 'Kids camp', country: '', when: { a: ['Early', 'Feb'], year: '2027' }, what: '3 coached days + lunch · no accommodation', price: '€500', href: rider.dmUrl, status: 'soldout', label: 'BAS kids camp, early February 2027', icon: 'smiley', short: '3 days + lunch' },
+  { id: 'kids', place: 'Kids camp', country: '', when: { a: ['Early', 'Feb'], year: '2027' }, what: '3 coached days + lunch · No accommodation', price: '€500', href: rider.dmUrl, status: 'soldout', label: 'BAS kids camp, early February 2027', icon: 'smiley', short: '3 days + lunch' },
   ...camps.map((c): CalendarEntry => ({
     id: c.slug, place: c.place, country: c.country, when: c.dates.cal,
-    what: { soelden: 'Glaciers · 4 coached days · 007 Elements', laax: 'Freestyle capital · 3 coached days · Academy', hintertux: 'Spring glacier · 4 coached days · spa' }[c.slug],
+    what: { soelden: 'Glaciers · 4 coached days · 007 Elements', laax: 'Freestyle capital · 3 coached days · Trampoline park', hintertux: 'Spring glacier · 4 coached days · Spa' }[c.slug],
     price: c.price, href: `/${c.slug}`, status: 'open', label: `${c.full}, ${c.dates.long}`,
     icon: ({ soelden: 'goggles', laax: 'horns', hintertux: 'peak' } as const)[c.slug],
-    short: { soelden: '4 days · 007', laax: '3 days · park', hintertux: '4 days · glacier' }[c.slug],
+    short: { soelden: '4 days · 007', laax: '3 days · Park', hintertux: '4 days · Spa' }[c.slug],
   })),
 ];
 

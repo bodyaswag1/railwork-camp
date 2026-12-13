@@ -809,12 +809,13 @@ main { position: absolute; inset: 0; }
 /* the date: a pink sticker. Days big, the month right under them in bold, the year small: read top to bottom */
 .cal__when { display: flex; flex-direction: column; align-items: center; justify-content: center; align-self: stretch; gap: 1px; padding: 6px 3px 5px; background: var(--goggle-tint); color: var(--night-run); font-family: var(--font-display); text-transform: uppercase; text-align: center; line-height: 1; rotate: -2.5deg; box-shadow: 2px 2px 0 rgba(16,19,20,.35); }
 .cal__row:nth-child(even) .cal__when { rotate: 2deg; }
-.cal__days { font-weight: 900; font-stretch: 75%; font-size: 23px; letter-spacing: -.01em; white-space: nowrap; }
+.cal__days { font-weight: 900; font-stretch: 75%; font-size: 21px; letter-spacing: -.01em; white-space: nowrap; }
 .cal__dash { display: inline-block; margin: 0 .06em; font-weight: 500; font-size: .72em; vertical-align: .14em; opacity: .6; }
-.cal__mon { font-style: normal; font-weight: 900; font-stretch: 100%; font-size: 14px; letter-spacing: .06em; }
+.cal__mon { font-style: normal; font-weight: 900; font-stretch: 100%; font-size: 17px; letter-spacing: .04em; color: var(--park-signal); }
+.cal__row--soldout .cal__mon { color: var(--night-run); }
 .cal__dm { white-space: nowrap; font-weight: 900; }
-.cal__dm b { font-stretch: 75%; font-size: 19px; }
-.cal__dm i { font-style: normal; font-stretch: 100%; font-size: 12px; letter-spacing: .05em; }
+.cal__dm b { font-stretch: 75%; font-size: 18px; }
+.cal__dm i { font-style: normal; font-stretch: 100%; font-size: 14px; letter-spacing: .03em; color: var(--park-signal); }
 .cal__dm .cal__dash { font-size: 15px; margin: 0 0 0 3px; vertical-align: .1em; }
 .cal__year { margin-top: 2px; font-weight: 700; font-stretch: 100%; font-size: 9px; letter-spacing: .14em; opacity: .7; }
 
@@ -856,10 +857,10 @@ main { position: absolute; inset: 0; }
   .cal__c-m, .cal__ask { display: none; }
   .camps__horns, .camps__note { display: none; }
   .cal__when { padding: 8px 4px 7px; gap: 2px; }
-  .cal__days { font-size: min(2.3vw, 4.2svh); }
-  .cal__mon { font-size: 17px; }
+  .cal__days { font-size: min(2.1vw, 3.9svh); }
+  .cal__mon { font-size: 22px; }
   .cal__dm b { font-size: min(1.9vw, 3.4svh); }
-  .cal__dm i { font-size: 14px; }
+  .cal__dm i { font-size: 17px; }
   .cal__year { font-size: 10px; }
   .cal__name { gap: 8px; font-size: min(3vw, 6svh); }
   .cal__country { font-size: 13px; }
