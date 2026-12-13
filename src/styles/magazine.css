@@ -796,8 +796,8 @@ main { position: absolute; inset: 0; }
 .cal { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: clamp(6px, 1svh, 10px); }
 .cal__row { position: relative; }
 .cal__link {
-  position: relative; display: grid; grid-template-columns: clamp(72px, 21vw, 100px) minmax(0, 1fr) auto; align-items: center; column-gap: 12px;
-  padding: clamp(6px, 1svh, 10px) 10px clamp(6px, 1svh, 10px) 6px; border: 2px solid var(--night-run); background: rgba(240,244,246,.72);
+  position: relative; display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; align-items: center; column-gap: 12px;
+  padding: 5px 8px 5px 5px; border: 2px solid var(--night-run); background: rgba(240,244,246,.78);
   box-shadow: 4px 4px 0 var(--night-run); color: var(--night-run); text-decoration: none;
   transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease;
 }
@@ -805,22 +805,32 @@ main { position: absolute; inset: 0; }
 .cal__row:nth-child(even) .cal__link { rotate: .4deg; }
 .cal__link:hover, .cal__link:focus-visible { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--park-signal); background: #fff; }
 .cal__link:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--night-run); }
-/* the date: a pink sticker */
-.cal__when { display: flex; flex-direction: column; align-items: center; justify-content: center; align-self: stretch; padding: 6px 4px 5px; background: var(--goggle-tint); color: var(--night-run); font-family: var(--font-display); font-weight: 900; text-transform: uppercase; line-height: .9; text-align: center; rotate: -3deg; box-shadow: 2px 2px 0 rgba(16,19,20,.35); }
-.cal__row:nth-child(even) .cal__when { rotate: 2.5deg; }
-.cal__when b { font-stretch: 62%; font-size: clamp(24px, 7vw, 36px); white-space: nowrap; }
-.cal__when small { font-stretch: 112%; font-size: 10px; letter-spacing: .06em; margin-top: 3px; }
-.cal__when--long b { font-size: clamp(17px, 5vw, 24px); }
-.cal__where { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.cal__place { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; font-family: var(--font-display); font-weight: 900; font-stretch: 62%; font-size: clamp(30px, 8.6vw, 52px); line-height: .86; text-transform: uppercase; }
-.cal__place small { font-stretch: 112%; font-size: 11px; letter-spacing: .08em; color: var(--park-signal); }
-.cal__icon { --dh: .62em; align-self: center; margin: -.1em 0 0 -2px; color: var(--park-signal); rotate: -8deg; }
+
+/* the date: a pink sticker. Days big, the month right under them in bold, the year small: read top to bottom */
+.cal__when { display: flex; flex-direction: column; align-items: center; justify-content: center; align-self: stretch; gap: 1px; padding: 6px 3px 5px; background: var(--goggle-tint); color: var(--night-run); font-family: var(--font-display); text-transform: uppercase; text-align: center; line-height: 1; rotate: -2.5deg; box-shadow: 2px 2px 0 rgba(16,19,20,.35); }
+.cal__row:nth-child(even) .cal__when { rotate: 2deg; }
+.cal__days { font-weight: 900; font-stretch: 75%; font-size: 23px; letter-spacing: -.01em; white-space: nowrap; }
+.cal__dash { display: inline-block; margin: 0 .06em; font-weight: 500; font-size: .72em; vertical-align: .14em; opacity: .6; }
+.cal__mon { font-style: normal; font-weight: 900; font-stretch: 100%; font-size: 14px; letter-spacing: .06em; }
+.cal__dm { white-space: nowrap; font-weight: 900; }
+.cal__dm b { font-stretch: 75%; font-size: 19px; }
+.cal__dm i { font-style: normal; font-stretch: 100%; font-size: 12px; letter-spacing: .05em; }
+.cal__dm .cal__dash { font-size: 15px; margin: 0 0 0 3px; vertical-align: .1em; }
+.cal__year { margin-top: 2px; font-weight: 700; font-stretch: 100%; font-size: 9px; letter-spacing: .14em; opacity: .7; }
+
+/* the camp: city, then its country, then its doodle, on one line; what it is underneath */
+.cal__where { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cal__name { display: flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; font-size: clamp(26px, 7.4vw, 34px); }
+.cal__place { font-family: var(--font-display); font-weight: 900; font-stretch: 62%; font-size: 1em; line-height: .86; text-transform: uppercase; }
+.cal__country { font-family: var(--font-display); font-weight: 900; font-stretch: 112%; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--park-signal); }
+.cal__icon { --dh: .62em; align-self: center; color: var(--park-signal); rotate: -6deg; }
 .cal__what { font-size: 13px; line-height: 1.3; font-weight: 600; color: var(--night-run); }
+.cal__what b { color: var(--park-signal); font-weight: 800; }
 .cal__ask { font-family: var(--font-display); font-weight: 900; font-stretch: 112%; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--park-signal); }
+
 /* the price: a red tag; sold out: a stamp in its place */
-.cal__price { padding: 6px 9px 5px; background: var(--park-signal); color: var(--airbag-ice); font-family: var(--font-display); font-weight: 900; font-stretch: 75%; font-size: clamp(20px, 5.6vw, 30px); line-height: 1; white-space: nowrap; rotate: 3deg; }
-.cal__out { padding: 4px 7px 3px; border: 3px solid var(--park-signal); outline: 1px solid var(--park-signal); outline-offset: 2px; color: var(--park-signal); font-family: var(--font-display); font-weight: 900; font-stretch: 112%; font-size: clamp(11px, 3vw, 14px); letter-spacing: .08em; line-height: 1.05; text-transform: uppercase; text-align: center; white-space: nowrap; rotate: -9deg; background: rgba(255,255,255,.6); }
-.cal__go { display: none; }
+.cal__price { padding: 5px 7px 4px; background: var(--park-signal); color: var(--airbag-ice); font-family: var(--font-display); font-weight: 900; font-stretch: 75%; font-size: clamp(18px, 5vw, 24px); line-height: 1; white-space: nowrap; rotate: 3deg; }
+.cal__out { padding: 3px 5px 2px; border: 2px solid var(--park-signal); outline: 1px solid var(--park-signal); outline-offset: 2px; color: var(--park-signal); font-family: var(--font-display); font-weight: 900; font-stretch: 112%; font-size: 10px; letter-spacing: .08em; line-height: 1.05; text-transform: uppercase; text-align: center; white-space: nowrap; rotate: -9deg; background: rgba(255,255,255,.6); }
 .cal__row--soldout .cal__link { background: rgba(214,218,216,.6); }
 .cal__row--soldout .cal__when { background: var(--slush-concrete); }
 .cal__row--soldout .cal__place { color: var(--lift-tower); }
@@ -830,29 +840,42 @@ main { position: absolute; inset: 0; }
   .camps__grid { gap: 12px; }
   .camps__h2 { font-size: clamp(46px, 13vw, 64px); }
   .camps__sub { font-size: 14px; }
-  .cal__link { grid-template-columns: 68px minmax(0, 1fr) auto; column-gap: 10px; padding: 5px 8px 5px 5px; }
-  .cal__place { font-size: clamp(26px, 7.4vw, 34px); flex-wrap: nowrap; white-space: nowrap; }
-  .cal__place small { display: none; }
-  .cal__when b { font-size: clamp(20px, 6vw, 26px); }
-  .cal__when--long b { font-size: 16px; }
-  .cal__when small { font-size: 9px; }
-  .cal__out { font-size: 10px; padding: 3px 5px 2px; border-width: 2px; }
-  .cal__price { font-size: clamp(18px, 5vw, 24px); padding: 5px 7px 4px; }
 }
-@media (max-width: 374px) { .cal__what { display: none; } }
+/* which pieces show where: phones put the country in the line under the name and use the short line;
+   laptops (900–1279) keep the country beside the name with the short line; wide screens get the full line */
+.cal__country, .cal__what-l, .cal__go { display: none; }
+@media (max-width: 899px) { .cal__row--open .cal__ask { display: none; } }
+@media (max-width: 374px) { .cal__what-s { display: none; } .cal__c-m { font-size: 12px; } }
 @media (min-width: 900px) {
-  .camps__grid { display: grid; grid-template-columns: minmax(270px, 30%) minmax(0, 1fr); column-gap: 5vw; align-items: center; align-content: center; }
+  .camps__grid { display: grid; grid-template-columns: minmax(270px, 29%) minmax(0, 1fr); column-gap: 4.4vw; align-items: center; align-content: center; }
   .camps__h2 { font-size: min(6.6vw, 12.4svh); }
   .camps__head { padding-bottom: 6svh; }
-  .cal { gap: min(1.6svh, 14px); }
-  .cal__link { grid-template-columns: minmax(118px, 9.4vw) minmax(0, 1fr) auto 40px; column-gap: 22px; padding: min(1.1svh, 10px) 14px min(1.1svh, 10px) 10px; }
-  .cal__when b { font-size: min(3.1vw, 5.6svh); }
-  .cal__when--long b { font-size: min(2.2vw, 4svh); }
-  .cal__place { font-size: min(3.6vw, 6.6svh); }
-  .cal__what { font-size: 14px; }
-  .cal__price { font-size: min(2.4vw, 4.4svh); padding: 7px 12px 6px; }
-  .cal__out { font-size: 15px; }
-  .cal__go { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--night-run); color: var(--airbag-ice); font-family: var(--font-display); font-weight: 900; font-size: 18px; transition: background-color .15s ease, transform .15s ease; }
-  .cal__link:hover .cal__go { background: var(--park-signal); transform: rotate(-12deg) scale(1.08); }
+  .cal { gap: min(1.5svh, 14px); }
+  .cal__link { grid-template-columns: 104px minmax(0, 1fr) auto auto; column-gap: 18px; padding: min(.9svh, 8px) 12px min(.9svh, 8px) 8px; }
+  .cal__country { display: inline; }
+  .cal__c-m, .cal__ask { display: none; }
+  .camps__horns, .camps__note { display: none; }
+  .cal__when { padding: 8px 4px 7px; gap: 2px; }
+  .cal__days { font-size: min(2.3vw, 4.2svh); }
+  .cal__mon { font-size: 17px; }
+  .cal__dm b { font-size: min(1.9vw, 3.4svh); }
+  .cal__dm i { font-size: 14px; }
+  .cal__year { font-size: 10px; }
+  .cal__name { gap: 8px; font-size: min(3vw, 6svh); }
+  .cal__country { font-size: 13px; }
+  .cal__what { font-size: 15px; }
+  .cal__price { font-size: min(2.3vw, 4.2svh); padding: 7px 11px 6px; }
+  .cal__out { font-size: 14px; padding: 4px 8px 3px; border-width: 3px; }
+  .cal__go { display: inline-flex; align-items: center; justify-content: center; min-width: 118px; min-height: 42px; padding: 0 14px; background: var(--night-run); color: var(--airbag-ice); font-family: var(--font-display); font-weight: 900; font-stretch: 112%; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; transition: background-color .15s ease; }
+  .cal__row--soldout .cal__go { background: transparent; color: var(--park-signal); box-shadow: inset 0 0 0 2px var(--park-signal); }
+  .cal__link:hover .cal__go { background: var(--park-signal); color: var(--airbag-ice); }
+}
+@media (min-width: 1280px) {
+  .cal__link { grid-template-columns: 116px minmax(0, 1fr) auto auto; column-gap: 24px; }
+  .cal__name { gap: 10px; font-size: min(3.3vw, 6.2svh); }
+  .cal__what-l { display: inline; }
+  .cal__what-s { display: none; }
+  .cal__go { min-width: 136px; }
+  .camps__note { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { .cal__link, .cal__go { transition: none; } }

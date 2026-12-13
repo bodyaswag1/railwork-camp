@@ -309,6 +309,7 @@ export const campsPage = {
   open: 'See camp',
   soldOut: 'Sold out',
   ask: 'Ask if a spot opens',
+  askShort: 'Ask Ilia',
   label: 'BAS CAMP dates, winter 2026/27',
 };
 

@@ -46,7 +46,7 @@ export type CampSpec = {
   full: string;
   kind: string;
   disciplines: string[];
-  dates: { long: string; short: string; poster: [string, string, string]; cal: [string, string]; sticky: string; note: string; code: string; start: string; end: string; month: string };
+  dates: { long: string; short: string; poster: [string, string, string]; cal: CalDate; sticky: string; note: string; code: string; start: string; end: string; month: string };
   nights: number;
   coachedDays: number;
   price: string;
@@ -96,7 +96,7 @@ export const camps: CampSpec[] = [
     full: 'BAS CAMP Sölden 2027',
     kind: 'Snowboard training camp',
     disciplines: ['Snowboard'],
-    dates: { long: '22–28 February 2027', short: '22–28 Feb 2027', poster: ['22—28', 'Feb', '2027'], cal: ['22—28', 'Feb 2027'], sticky: '22—28 Feb', note: '22—28.02', code: 'BAS 2027 0222 28', start: '2027-02-22', end: '2027-02-28', month: 'Feb' },
+    dates: { long: '22–28 February 2027', short: '22–28 Feb 2027', poster: ['22—28', 'Feb', '2027'], cal: { a: ['22–28', 'Feb'], year: '2027' }, sticky: '22—28 Feb', note: '22—28.02', code: 'BAS 2027 0222 28', start: '2027-02-22', end: '2027-02-28', month: 'Feb' },
     nights: 6,
     coachedDays: 4,
     price: '€2,000',
@@ -219,7 +219,7 @@ export const camps: CampSpec[] = [
     full: 'BAS CAMP LAAX 2027',
     kind: 'Snowboard training camp',
     disciplines: ['Snowboard'],
-    dates: { long: '24–28 March 2027', short: '24–28 Mar 2027', poster: ['24—28', 'Mar', '2027'], cal: ['24—28', 'Mar 2027'], sticky: '24—28 Mar', note: '24—28.03', code: 'BAS 2027 0324 28', start: '2027-03-24', end: '2027-03-28', month: 'Mar' },
+    dates: { long: '24–28 March 2027', short: '24–28 Mar 2027', poster: ['24—28', 'Mar', '2027'], cal: { a: ['24–28', 'Mar'], year: '2027' }, sticky: '24—28 Mar', note: '24—28.03', code: 'BAS 2027 0324 28', start: '2027-03-24', end: '2027-03-28', month: 'Mar' },
     nights: 4,
     coachedDays: 3,
     price: '€1,400',
@@ -323,7 +323,7 @@ export const camps: CampSpec[] = [
     full: 'BAS CAMP Hintertux 2027',
     kind: 'Snowboard training camp',
     disciplines: ['Snowboard'],
-    dates: { long: '30 April – 6 May 2027', short: '30 Apr–6 May 2027', poster: ['30.4—6.5', 'Apr—May', '2027'], cal: ['30.4—6.5', 'Apr—May 2027'], sticky: '30 Apr—6 May', note: '30.04—06.05', code: 'BAS 2027 0430 06', start: '2027-04-30', end: '2027-05-06', month: 'Apr' },
+    dates: { long: '30 April – 6 May 2027', short: '30 Apr–6 May 2027', poster: ['30.4—6.5', 'Apr—May', '2027'], cal: { a: ['30', 'Apr'], b: ['6', 'May'], year: '2027' }, sticky: '30 Apr—6 May', note: '30.04—06.05', code: 'BAS 2027 0430 06', start: '2027-04-30', end: '2027-05-06', month: 'Apr' },
     nights: 6,
     coachedDays: 4,
     price: '€1,600',
@@ -425,11 +425,13 @@ export const camps: CampSpec[] = [
 export const campBySlug = Object.fromEntries(camps.map((c) => [c.slug, c])) as Record<CampSpec['slug'], CampSpec>;
 
 // ---------------------------------------------------------------- the camp calendar (home page, page 04)
+/** dates on the calendar sticker: `a` is days + month ("23–27", "Dec"); `b` the end when it's another month */
+export type CalDate = { a: [string, string]; b?: [string, string]; year: string };
 export type CalendarEntry = {
   id: string;
   place: string;
   country: string;
-  when: [string, string];
+  when: CalDate;
   what: string;
   price: string;
   href: string;
@@ -443,15 +445,15 @@ export type CalendarEntry = {
 };
 
 export const calendar: CalendarEntry[] = [
-  { id: 'livigno', place: 'Livigno', country: 'Italy', when: ['23—27', 'Dec 2026'], what: 'Snowboard + ski · 3 coached days · ice karting', price: livigno.price, href: rider.dmUrl, status: 'soldout', label: livigno.full, icon: 'crown', short: 'Snowboard + ski · ice karting' },
+  { id: 'livigno', place: 'Livigno', country: 'Italy', when: { a: ['23–27', 'Dec'], year: '2026' }, what: 'Snowboard + ski · 3 coached days · karting', price: livigno.price, href: rider.dmUrl, status: 'soldout', label: livigno.full, icon: 'crown', short: 'Snowboard + ski · ice karting' },
   // TODO(kids): place and exact dates
-  { id: 'kids', place: 'Kids camp', country: '', when: ['Early', 'Feb 2027'], what: '3 coached days + lunch · no accommodation', price: '€500', href: rider.dmUrl, status: 'soldout', label: 'BAS kids camp, early February 2027', icon: 'smiley', short: '3 days + lunch' },
+  { id: 'kids', place: 'Kids camp', country: '', when: { a: ['Early', 'Feb'], year: '2027' }, what: '3 coached days + lunch · no accommodation', price: '€500', href: rider.dmUrl, status: 'soldout', label: 'BAS kids camp, early February 2027', icon: 'smiley', short: '3 days + lunch' },
   ...camps.map((c): CalendarEntry => ({
     id: c.slug, place: c.place, country: c.country, when: c.dates.cal,
-    what: { soelden: 'Glaciers · 4 coached days · 007 Elements', laax: 'Freestyle capital · 3 coached days · Freestyle Academy', hintertux: 'Spring glacier · 4 coached days · spa' }[c.slug],
+    what: { soelden: 'Glaciers · 4 coached days · 007 Elements', laax: 'Freestyle capital · 3 coached days · Academy', hintertux: 'Spring glacier · 4 coached days · spa' }[c.slug],
     price: c.price, href: `/${c.slug}`, status: 'open', label: `${c.full}, ${c.dates.long}`,
-    icon: ({ soelden: 'goggles', laax: 'horns', hintertux: 'speed' } as const)[c.slug],
-    short: { soelden: '4 coached days · 007', laax: '3 coached days · freestyle', hintertux: '4 coached days · spa' }[c.slug],
+    icon: ({ soelden: 'goggles', laax: 'horns', hintertux: 'peak' } as const)[c.slug],
+    short: { soelden: '4 days · 007', laax: '3 days · park', hintertux: '4 days · glacier' }[c.slug],
   })),
 ];
 

@@ -278,16 +278,21 @@ const ext = { target: '_blank', rel: 'noopener' };
             {calendar.map((e, i) => (
               <li class:list={['cal__row', `cal__row--${e.status}`]} style={`--i:${i}`}>
                 <a class="cal__link" href={e.href} {...(e.status === 'soldout' ? ext : {})} aria-label={e.status === 'soldout' ? `${e.label}: ${campsPage.soldOut}. ${campsPage.ask}` : `${e.label}, ${e.price}. ${campsPage.open}`}>
-                  <span class:list={['cal__when', { 'cal__when--long': e.when[0].length > 6 }]}><b>{e.when[0]}</b><small>{e.when[1]}</small></span>
+                  <span class:list={['cal__when', { 'cal__when--two': e.when.b }]}>
+                    {e.when.b
+                      ? <><span class="cal__dm"><b>{e.when.a[0]}</b> <i>{e.when.a[1]}</i><span class="cal__dash">–</span></span><span class="cal__dm"><b>{e.when.b[0]}</b> <i>{e.when.b[1]}</i></span></>
+                      : <><b class="cal__days" set:html={e.when.a[0].replace('–', '<span class="cal__dash">–</span>')} /><i class="cal__mon">{e.when.a[1]}</i></>}
+                    <small class="cal__year">{e.when.year}</small>
+                  </span>
                   <span class="cal__where">
-                    <span class="cal__place">{e.place}<Doodle name={e.icon} anim="draw" class="cal__icon" />{e.country && <small>{e.country}</small>}</span>
-                    <span class="cal__what"><span class="hide-m">{e.what}</span><span class="hide-d">{e.short}</span></span>
+                    <span class="cal__name"><span class="cal__place">{e.place}</span>{e.country && <span class="cal__country">{e.country}</span>}<Doodle name={e.icon} anim="draw" class="cal__icon" /></span>
+                    <span class="cal__what">{e.country && <b class="cal__c-m">{e.country}<span class="cal__what-s"> · </span></b>}<span class="cal__what-l">{e.what}</span><span class="cal__what-s">{e.short}</span></span>
                     {e.status === 'soldout' && <span class="cal__ask">{campsPage.ask}&nbsp;<span aria-hidden="true">↗</span></span>}
                   </span>
                   {e.status === 'soldout'
                     ? <span class="cal__out" aria-hidden="true">{campsPage.soldOut}</span>
                     : <span class="cal__price">{e.price}</span>}
-                  <span class="cal__go" aria-hidden="true">{e.status === 'soldout' ? '↗' : '→'}</span>
+                  <span class="cal__go" aria-hidden="true">{e.status === 'soldout' ? <>{campsPage.askShort} ↗</> : <>{campsPage.open} →</>}</span>
                 </a>
               </li>
             ))}
