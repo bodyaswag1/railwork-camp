@@ -6,11 +6,13 @@
 // poster · where we ride · where we stay · the plan · coach · level · camp life · crew · a day at camp · the days ·
 // price · apply · FAQ. The hotel is shown but never named.
 import { camp as livigno, rider } from './site.js';
+import type { DoodleName } from './doodles.js';
+import type { PlacePhoto } from './site.js';
 
 export const CAMPS_TODO = {
-  prices: 'TODO: prices are Ilia’s first proposal (Sölden €1,800, LAAX €1,250, Hintertux €1,400) and will change; edit `price` / `priceValue` below',
+  prices: 'TODO: prices may still change (Sölden €2,000, LAAX €1,400, Hintertux €1,600); edit `price` / `priceValue` below',
   areaPhotos: 'TODO: photos of each resort (the "where we ride" prints are our own riding photos for now)',
-  bond: 'TODO: our own 007 Elements photos (Bogdan has some) for the Sölden camp-life card',
+  bond: 'TODO: swap in our own 007 Elements photos (Bogdan has some); the current ones are from Wikimedia Commons, credited on the page',
   spots: 'TODO: how many spots each camp has (not shown until known)',
   transfers: 'TODO: how riders get from the hotel to the lifts at Sölden and Hintertux (LAAX: the free ski bus stops at the hotel)',
   payment: 'TODO: reservation fee, when the rest is due and cancellation terms for Sölden, LAAX and Hintertux',
@@ -27,7 +29,8 @@ export type HotelPhoto =
   | 'soelden-pool' | 'soelden-pool-in' | 'soelden-room' | 'soelden-lounge'
   | 'laax-room' | 'laax-sauna' | 'laax-breakfast' | 'laax-spa'
   | 'hintertux-garden' | 'hintertux-whirlpool' | 'hintertux-room' | 'hintertux-breakfast';
-export type Pic = { own: OwnPhoto } | { hotel: HotelPhoto };
+/** photos of places we don't own (src/assets/places), credited on the page from `credits` in site.ts */
+export type Pic = { own: OwnPhoto } | { hotel: HotelPhoto } | { place: PlacePhoto };
 
 type Fact = { v: string; l: string; s: string };
 type Shot = { pic: Pic; cap: string; alt: string; pos?: string };
@@ -54,6 +57,8 @@ export type CampSpec = {
   hero: { h1: [string, string]; sub: string; facts: string[]; photo: OwnPhoto; pos?: string; alt: string };
   ride: { h2: [string, string]; line: string; facts: Fact[]; photos: Shot[]; note: string };
   stay: { h2: [string, string]; line: string; facts: { v: string; l: string }[]; photos: Shot[]; note: string };
+  /** an extra spread for what only this camp has (Sölden: the 007 summit), after camp life */
+  mission?: { kicker: string; h2: [string, string]; line: string; facts: { v: string; l: string }[]; photos: Shot[]; note: string; stamp: string };
   life: { h2: [string, string]; line: string; acts: Act[] };
   day: { after: { t: string; w: string; hot?: boolean }[]; hotNote: string };
   schedule: { h2: [string, string]; days: Day[] };
@@ -94,8 +99,8 @@ export const camps: CampSpec[] = [
     dates: { long: '22–28 February 2027', short: '22–28 Feb 2027', poster: ['22—28', 'Feb', '2027'], cal: ['22—28', 'Feb 2027'], sticky: '22—28 Feb', note: '22—28.02', code: 'BAS 2027 0222 28', start: '2027-02-22', end: '2027-02-28', month: 'Feb' },
     nights: 6,
     coachedDays: 4,
-    price: '€1,800',
-    priceValue: 1800,
+    price: '€2,000',
+    priceValue: 2000,
     title: 'BAS CAMP Sölden: snowboard training camp in the Ötztal, Austria, 22–28 Feb 2027',
     description: 'A week of snowboard coaching with Ilia Baskakov in Sölden, Austria: 4 coached days on two glaciers, a video review of your mistakes every evening, 6 nights with breakfast and dinner, a 4-day ski pass and the 007 Elements James Bond gallery. All levels. 22–28 February 2027.',
     nav: 'Sölden',
@@ -117,9 +122,9 @@ export const camps: CampSpec[] = [
       photos: [
         { pic: { own: 'glacier' }, cap: 'glacier days', alt: 'A rider in a red jacket pulling on goggles above a glacier', pos: '50% 60%' },
         { pic: { own: 'fisheye' }, cap: 'park laps', alt: 'Fisheye shot of a rider in yellow doing a handplant in the park' },
-        { pic: { own: 'rail' }, cap: 'rails', alt: 'Ilia Baskakov in a one-hand plant on a rainbow rail', pos: '50% 30%' },
+        { pic: { place: 'soelden-ice-q' }, cap: 'the summit', alt: 'The glass ice Q restaurant on the Gaislachkogl summit above Sölden, blue sky' },
       ],
-      note: 'licence to ride',
+      note: 'our office',
     },
     stay: {
       h2: ['Six nights.', 'Pool on the roof.'],
@@ -137,11 +142,29 @@ export const camps: CampSpec[] = [
       ],
       note: 'not bad, huh',
     },
+    mission: {
+      kicker: 'Mission: 007',
+      h2: ['Licence', 'to ride.'],
+      line: 'Spectre’s mountain chase was filmed right here. On the Gaislachkogl summit, over 3,000 m up, the 007 Elements gallery is built into the rock: the crashed plane from the film, the chase car, nine rooms of Bond. We ride up after a coached day. Entry is in the price.',
+      facts: [
+        { v: '3,000 m+', l: 'a gallery built into the summit' },
+        { v: '9', l: 'galleries of Bond, Spectre first' },
+        { v: 'ice Q', l: 'the glass restaurant that played the clinic in Spectre' },
+        { v: 'Included', l: 'entry for every rider' },
+      ],
+      photos: [
+        { pic: { place: 'soelden-007-building' }, cap: '007 Elements, 3,000 m+', alt: 'The 007 Elements gallery, a concrete-and-glass building set into the snowy summit rock of the Gaislachkogl' },
+        { pic: { place: 'soelden-007-plane' }, cap: 'the action hall', alt: 'The crashed plane from Spectre suspended among wooden shards in the 007 Elements action hall' },
+        { pic: { place: 'soelden-007-landrover' }, cap: 'the chase car', alt: 'The camouflaged Land Rover Defender from Spectre parked on rocks in the snow' },
+      ],
+      note: 'shaken, not stirred',
+      stamp: 'Top secret',
+    },
     life: {
       h2: ['Off the board.', 'Still on a mission.'],
-      line: 'The evenings are for recovery, the video review and one very specific museum:',
+      line: 'Evenings are for recovery and the video review. Here’s what fills the rest:',
       acts: [
-        { tile: ['007', 'Elements'], cap: '007 Elements', when: 'On a riding day', note: 'James Bond gallery on the Gaislachkogl summit · entry included' },
+        { pic: { own: 'dinner' }, cap: 'Crew dinner', when: 'Every evening', note: 'At the hotel · included', alt: 'The whole crew around a long table after riding' },
         { pic: { hotel: 'soelden-pool-in' }, cap: 'Pool', when: 'After riding', note: 'At the hotel', alt: 'A glass-walled hotel pool at night, a swimmer in the water' },
         { pic: { own: 'sauna' }, cap: 'Spa', when: 'Evenings', note: 'Sauna, hot tub, hammam', alt: 'A rider in a felt sauna hat resting in a wooden sauna' },
       ],
@@ -177,7 +200,7 @@ export const camps: CampSpec[] = [
     },
     faq: [
       ...faqBase(),
-      { q: 'What’s included in the €1,800?', a: 'Four days of coaching with Ilia, a video review every evening, a training programme, a 4-day ski pass, 6 nights at the hotel with breakfast and dinner, entry to 007 Elements, a personal guide after camp and prizes for the biggest progress.' },
+      { q: 'What’s included in the €2,000?', a: 'Four days of coaching with Ilia, a video review every evening, a training programme, a 4-day ski pass, 6 nights at the hotel with breakfast and dinner, entry to 007 Elements, a personal guide after camp and prizes for the biggest progress.' },
       { q: 'What’s not included?', a: 'Travel to and from the camp, equipment rental, lunches and drinks, and a ski pass for the free day.' },
       { q: 'Where do we stay?', a: 'In an apartment hotel in Umhausen, in the Ötztal valley below Sölden: rooftop pool, spa, a kitchenette in every apartment. You get the address once your place is confirmed.' },
       { q: 'How do we get from the hotel to the slopes?', a: '[hotel ⇄ Sölden transport]', todo: true },
@@ -199,8 +222,8 @@ export const camps: CampSpec[] = [
     dates: { long: '24–28 March 2027', short: '24–28 Mar 2027', poster: ['24—28', 'Mar', '2027'], cal: ['24—28', 'Mar 2027'], sticky: '24—28 Mar', note: '24—28.03', code: 'BAS 2027 0324 28', start: '2027-03-24', end: '2027-03-28', month: 'Mar' },
     nights: 4,
     coachedDays: 3,
-    price: '€1,250',
-    priceValue: 1250,
+    price: '€1,400',
+    priceValue: 1400,
     title: 'BAS CAMP LAAX: snowboard training camp in LAAX, Switzerland, 24–28 Mar 2027',
     description: 'Snowboard coaching with Ilia Baskakov in LAAX, the freestyle capital of the Alps: 3 coached days, an evening at the Freestyle Academy, a video review of your mistakes every evening, 4 nights with breakfast and a 3-day ski pass. All levels. 24–28 March 2027.',
     nav: 'LAAX',
@@ -282,7 +305,7 @@ export const camps: CampSpec[] = [
     faq: [
       ...faqBase(),
       { q: 'Is LAAX only for park riders?', a: 'No. LAAX has more than 200 km of pistes and the parks start with small boxes. Beginners work on turns and control; park riders get the kickers, rails and the pipe.' },
-      { q: 'What’s included in the €1,250?', a: 'Three days of coaching with Ilia, a video review every evening, a training programme, a 3-day ski pass, 4 nights at the hotel with breakfast, an evening at the Freestyle Academy and a personal guide after camp.' },
+      { q: 'What’s included in the €1,400?', a: 'Three days of coaching with Ilia, a video review every evening, a training programme, a 3-day ski pass, 4 nights at the hotel with breakfast, an evening at the Freestyle Academy and a personal guide after camp.' },
       { q: 'What’s not included?', a: 'Travel to and from the camp, equipment rental, lunches, dinners and drinks.' },
       { q: 'Where do we stay?', a: 'In a family-run hotel in Flims, 700 m from the cable car. The free ski bus stops right outside. You get the address once your place is confirmed.' },
       { q: 'How do we get there?', a: 'Fly to Zurich, then train and bus to Flims, or about two hours by car. We help you plan the trip once you’ve applied.' },
@@ -303,8 +326,8 @@ export const camps: CampSpec[] = [
     dates: { long: '30 April – 6 May 2027', short: '30 Apr–6 May 2027', poster: ['30.4—6.5', 'Apr—May', '2027'], cal: ['30.4—6.5', 'Apr—May 2027'], sticky: '30 Apr—6 May', note: '30.04—06.05', code: 'BAS 2027 0430 06', start: '2027-04-30', end: '2027-05-06', month: 'Apr' },
     nights: 6,
     coachedDays: 4,
-    price: '€1,400',
-    priceValue: 1400,
+    price: '€1,600',
+    priceValue: 1600,
     title: 'BAS CAMP Hintertux: spring snowboard camp on the Hintertux Glacier, Austria, 30 Apr–6 May 2027',
     description: 'A spring snowboard camp with Ilia Baskakov on the Hintertux Glacier, Austria’s only ski area open 365 days a year: 4 coached days, a video review of your mistakes every evening, 6 nights with breakfast and spa, a 4-day ski pass. All levels. 30 April – 6 May 2027.',
     nav: 'Hintertux',
@@ -387,7 +410,7 @@ export const camps: CampSpec[] = [
     faq: [
       ...faqBase(),
       { q: 'Is there still snow in May?', a: 'Yes. The Hintertux Glacier is open 365 days a year and goes up to 3,250 m. Spring snow is firm in the morning and soft after lunch, so we start early.' },
-      { q: 'What’s included in the €1,400?', a: 'Four days of coaching with Ilia, a video review every evening, a training programme, a 4-day ski pass, 6 nights at the hotel with breakfast and spa, and a personal guide after camp.' },
+      { q: 'What’s included in the €1,600?', a: 'Four days of coaching with Ilia, a video review every evening, a training programme, a 4-day ski pass, 6 nights at the hotel with breakfast and spa, and a personal guide after camp.' },
       { q: 'What’s not included?', a: 'Travel to and from the camp, equipment rental, lunches, dinners and drinks, and a ski pass for the rest day.' },
       { q: 'Where do we stay?', a: 'In a four-star family hotel in Juns, in the Tux valley, 5 km from the glacier cable car. You get the address once your place is confirmed.' },
       { q: 'How do we get from the hotel to the slopes?', a: '[hotel ⇄ glacier transport]', todo: true },
@@ -413,16 +436,22 @@ export type CalendarEntry = {
   status: 'open' | 'soldout';
   /** for the DM link and screen readers */
   label: string;
+  /** the marker doodle next to the name */
+  icon: DoodleName;
+  /** a shorter `what` for phones */
+  short: string;
 };
 
 export const calendar: CalendarEntry[] = [
-  { id: 'livigno', place: 'Livigno', country: 'Italy', when: ['23—27', 'Dec 2026'], what: 'Snowboard + ski · 3 coached days · ice karting', price: livigno.price, href: '/camp', status: 'open', label: livigno.full },
+  { id: 'livigno', place: 'Livigno', country: 'Italy', when: ['23—27', 'Dec 2026'], what: 'Snowboard + ski · 3 coached days · ice karting', price: livigno.price, href: rider.dmUrl, status: 'soldout', label: livigno.full, icon: 'crown', short: 'Snowboard + ski · ice karting' },
   // TODO(kids): place and exact dates
-  { id: 'kids', place: 'Kids camp', country: '', when: ['Early', 'Feb 2027'], what: '3 coached days + lunch · no accommodation', price: '€500', href: rider.dmUrl, status: 'soldout', label: 'BAS kids camp, early February 2027' },
+  { id: 'kids', place: 'Kids camp', country: '', when: ['Early', 'Feb 2027'], what: '3 coached days + lunch · no accommodation', price: '€500', href: rider.dmUrl, status: 'soldout', label: 'BAS kids camp, early February 2027', icon: 'smiley', short: '3 days + lunch' },
   ...camps.map((c): CalendarEntry => ({
     id: c.slug, place: c.place, country: c.country, when: c.dates.cal,
     what: { soelden: 'Glaciers · 4 coached days · 007 Elements', laax: 'Freestyle capital · 3 coached days · Freestyle Academy', hintertux: 'Spring glacier · 4 coached days · spa' }[c.slug],
     price: c.price, href: `/${c.slug}`, status: 'open', label: `${c.full}, ${c.dates.long}`,
+    icon: ({ soelden: 'goggles', laax: 'horns', hintertux: 'speed' } as const)[c.slug],
+    short: { soelden: '4 coached days · 007', laax: '3 coached days · freestyle', hintertux: '4 coached days · spa' }[c.slug],
   })),
 ];
 

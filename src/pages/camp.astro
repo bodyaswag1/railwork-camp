@@ -28,7 +28,8 @@ import halfpipe from '../assets/places/livigno-halfpipe.jpg';
 import { rider, camp, campPage as c, ui, type PlacePhoto } from '../content/site';
 
 const lifePhotos = { glacier, fisheye, bandana, smile, night, sauna, dinner, crew };
-const places: Record<PlacePhoto, ImageMetadata> = { 'ice-karting': karting, 'christmas-market': market, 'livigno-village': village, 'livigno-pistes': pistes, 'livigno-halfpipe': halfpipe };
+// the Sölden photos in PlacePhoto belong to /soelden
+const places = { 'ice-karting': karting, 'christmas-market': market, 'livigno-village': village, 'livigno-pistes': pistes, 'livigno-halfpipe': halfpipe } as Record<PlacePhoto, ImageMetadata>;
 const site = Astro.site!;
 const jsonLd = [{
   '@context': 'https://schema.org', '@type': 'Event', name: `${camp.name} ${camp.issue} — ${camp.kind}`,

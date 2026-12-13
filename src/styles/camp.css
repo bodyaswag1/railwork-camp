@@ -574,3 +574,16 @@ fieldset[aria-invalid='true'] .methods span { border-color: var(--park-signal); 
 .poster__date--long .poster__dd { font-size: clamp(58px, 17vw, 170px); white-space: nowrap; }
 @media (min-width: 900px) { .poster__date--long .poster__dd { font-size: min(9.5vw, 17svh); } }
 .sched__caveat { margin: 14px 0 0; font-size: 15px; font-weight: 600; color: var(--lift-tower); }
+/* mission (Sölden: 007): the where-we-ride spread on night, polaroids of the summit gallery, a TOP SECRET stamp */
+.mission__h2 { position: relative; }
+.mission__num { display: block; margin-bottom: .06em; font-family: var(--font-graffiti); font-weight: 400; font-size: .62em; line-height: 1; letter-spacing: 0; text-transform: none; color: var(--goggle-tint); rotate: -4deg; transform-origin: left; }
+.mission__line { margin: 20px 0 0; max-width: 46ch; font-size: 17px; line-height: 1.55; color: var(--airbag-ice); }
+.mission__facts { border-top-color: var(--goggle-tint); }
+.mission__facts div { border-bottom-color: var(--lift-tower); }
+.mission__facts dd { color: var(--goggle-tint); }
+.mission__facts dt { color: var(--slush-concrete); }
+.mission .rp { box-shadow: 6px 8px 0 rgba(0,0,0,.5); }
+.mission .rp .credit { color: var(--lift-tower); }
+.mission__stamp { left: 18px; top: 18px; rotate: -8deg; color: var(--park-signal); background: rgba(225,239,250,.92); }
+.mission__note { color: var(--goggle-tint); }
+.mission__note { top: -46px; }

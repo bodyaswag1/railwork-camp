@@ -266,23 +266,29 @@ const ext = { target: '_blank', rel: 'noopener' };
         <div class="pg camps__grid">
           <div class="decor" aria-hidden="true">
             <span class="crop crop--tl"></span><span class="crop crop--br"></span>
+            <Splat class="camps__splat" a="#FF94E3" b="#BA1422" stamp="1" />
           </div>
           <header class="pg__head camps__head">
-            <p class="kicker"><span class="kicker__n">04</span>{campsPage.kicker}<Doodle name="board" anim="draw" class="kicker__doodle" /></p>
-            <h2 class="h2 camps__h2" id="h-camps" tabindex="-1">{campsPage.h2[0]} <span class="u red-t">{campsPage.h2[1]}<svg class="mk" aria-hidden="true" viewBox="0 0 100 16" preserveAspectRatio="none" style="left:0;bottom:-.08em;width:100%;height:.14em" fill="none" stroke-linecap="round" stroke-linejoin="round"><path data-draw vector-effect="non-scaling-stroke" d={dblD} stroke="#101314" stroke-width="4" /></svg></span></h2>
+            <p class="kicker"><span class="kicker__n">04</span>{campsPage.kicker}<Doodle name="board" anim="draw" class="kicker__doodle kicker__doodle--board" /></p>
+            <h2 class="h2 camps__h2" id="h-camps" tabindex="-1"><span>{campsPage.h2[0]}</span> <span class="camps__hl"><span class="camps__slab" aria-hidden="true"></span><span class="red-t">{campsPage.h2[1]}</span><Doodle name="horns" anim="draw" class="camps__horns" /></span></h2>
             <p class="camps__sub">{campsPage.sub}</p>
             <span class="camps__note marker" data-ink aria-hidden="true">{campsPage.note}</span>
           </header>
           <ol class="cal" role="list" aria-label={campsPage.label}>
-            {calendar.map((e) => (
-              <li class:list={['cal__row', `cal__row--${e.status}`]}>
+            {calendar.map((e, i) => (
+              <li class:list={['cal__row', `cal__row--${e.status}`]} style={`--i:${i}`}>
                 <a class="cal__link" href={e.href} {...(e.status === 'soldout' ? ext : {})} aria-label={e.status === 'soldout' ? `${e.label}: ${campsPage.soldOut}. ${campsPage.ask}` : `${e.label}, ${e.price}. ${campsPage.open}`}>
                   <span class:list={['cal__when', { 'cal__when--long': e.when[0].length > 6 }]}><b>{e.when[0]}</b><small>{e.when[1]}</small></span>
-                  <span class="cal__where"><span class="cal__place">{e.place}{e.country && <small>{e.country}</small>}</span><span class="cal__what">{e.what}</span></span>
-                  <span class="cal__price">{e.price}</span>
-                  <span class="cal__go">{e.status === 'soldout' ? <>{campsPage.ask} <span aria-hidden="true">↗</span></> : <>{campsPage.open} <span aria-hidden="true">→</span></>}</span>
+                  <span class="cal__where">
+                    <span class="cal__place">{e.place}<Doodle name={e.icon} anim="draw" class="cal__icon" />{e.country && <small>{e.country}</small>}</span>
+                    <span class="cal__what"><span class="hide-m">{e.what}</span><span class="hide-d">{e.short}</span></span>
+                    {e.status === 'soldout' && <span class="cal__ask">{campsPage.ask}&nbsp;<span aria-hidden="true">↗</span></span>}
+                  </span>
+                  {e.status === 'soldout'
+                    ? <span class="cal__out" aria-hidden="true">{campsPage.soldOut}</span>
+                    : <span class="cal__price">{e.price}</span>}
+                  <span class="cal__go" aria-hidden="true">{e.status === 'soldout' ? '↗' : '→'}</span>
                 </a>
-                {e.status === 'soldout' && <span class="stamp cal__stamp" data-stamp="0.6" aria-hidden="true">{campsPage.soldOut}</span>}
               </li>
             ))}
           </ol>

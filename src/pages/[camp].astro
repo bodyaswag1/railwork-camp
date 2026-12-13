@@ -4,6 +4,7 @@
 import Base from '../layouts/Base.astro';
 import Logo from '../components/Logo.astro';
 import Doodle from '../components/Doodle.astro';
+import Credit from '../components/Credit.astro';
 import { Image, Picture } from 'astro:assets';
 import '../styles/punk.css';
 import '../styles/camp.css';
@@ -32,7 +33,12 @@ import tuxGarden from '../assets/hotels/hintertux-garden.jpg';
 import tuxWhirlpool from '../assets/hotels/hintertux-whirlpool.jpg';
 import tuxRoom from '../assets/hotels/hintertux-room.jpg';
 import tuxBreakfast from '../assets/hotels/hintertux-breakfast.jpg';
-import { rider, campPage as base, ui } from '../content/site';
+import bondBuilding from '../assets/places/soelden-007-building.jpg';
+import bondPlane from '../assets/places/soelden-007-plane.jpg';
+import bondIslander from '../assets/places/soelden-007-islander.jpg';
+import bondCar from '../assets/places/soelden-007-landrover.jpg';
+import iceQ from '../assets/places/soelden-ice-q.jpg';
+import { rider, campPage as base, ui, type PlacePhoto } from '../content/site';
 import { camps, type CampSpec, type OwnPhoto, type HotelPhoto, type Pic } from '../content/camps';
 
 export function getStaticPaths() {
@@ -46,7 +52,15 @@ const hotel: Record<HotelPhoto, ImageMetadata> = {
   'laax-room': laaxRoom, 'laax-sauna': laaxSauna, 'laax-breakfast': laaxBreakfast, 'laax-spa': laaxSpa,
   'hintertux-garden': tuxGarden, 'hintertux-whirlpool': tuxWhirlpool, 'hintertux-room': tuxRoom, 'hintertux-breakfast': tuxBreakfast,
 };
-const src = (p: Pic) => ('own' in p ? own[p.own] : hotel[p.hotel]);
+const places: Partial<Record<PlacePhoto, ImageMetadata>> = {
+  'soelden-007-building': bondBuilding, 'soelden-007-plane': bondPlane, 'soelden-007-islander': bondIslander, 'soelden-007-landrover': bondCar, 'soelden-ice-q': iceQ,
+};
+const src = (p: Pic) => ('own' in p ? own[p.own] : 'hotel' in p ? hotel[p.hotel] : places[p.place]!);
+const pad = (n: number) => String(n).padStart(2, '0');
+// section numbers in the kickers run on, whichever sections this camp has
+let sec = 0;
+const n = () => pad(++sec);
+n(); // 01 is the poster
 
 const path = `/${k.slug}`;
 const site = Astro.site!;
@@ -67,6 +81,7 @@ const ext = { target: '_blank', rel: 'noopener' };
 const nav = [
   { label: k.nav, href: '#ride' },
   { label: 'Hotel', href: '#stay' },
+  ...(k.mission ? [{ label: '007', href: '#mission' }] : []),
   { label: 'Coach', href: '#coaches' },
   { label: 'Schedule', href: '#day' },
   { label: 'Price', href: '#price' },
@@ -87,7 +102,6 @@ const dblD = 'M1 10 C 25 3, 55 15, 99 5 M6 14 C 40 9, 70 13, 94 10';
 const curveD = 'M6 44 C 20 14, 46 6, 70 12 M58 4 L 72 12 L 60 24';
 const downD = 'M20 2 C 8 20, 32 36, 18 62 M7 50 L 18 64 L 30 51';
 const arrowR = 'M2 22 C 24 8, 52 30, 76 14 M64 6 L 77 14 L 66 24';
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <Base title={k.title} description={k.description} path={path} jsonLd={jsonLd} bodyClass="camp-body">
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0">
@@ -144,7 +158,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <div class="grain" data-grain="L" aria-hidden="true"></div>
       <div class="wrap ride__wrap">
         <div class="ride__info">
-          <p class="kicker"><span class="kicker__n">02</span>{base.ride.kicker}<Doodle name="board" class="kicker__doodle kicker__doodle--board" /></p>
+          <p class="kicker"><span class="kicker__n">{n()}</span>{base.ride.kicker}<Doodle name="board" class="kicker__doodle kicker__doodle--board" /></p>
           <h2 class="h2" id="h-ride">{k.ride.h2[0]}<br /><span class="red-t">{k.ride.h2[1]}</span></h2>
           <p class="ride__line">{k.ride.line}</p>
           <dl class="ride__facts">
@@ -162,7 +176,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <figure class:list={['rp', `rp--${i + 1}`]}>
               {i > 0 && <span class="tape" aria-hidden="true"></span>}
               <Image src={src(ph.pic)} alt={ph.alt} widths={i === 0 ? [480, 960, 1280] : [360, 720]} sizes={i === 0 ? '(min-width: 900px) 46vw, 92vw' : '(min-width: 900px) 22vw, 46vw'} format="webp" loading="lazy" style={`object-position:${ph.pos ?? '50% 50%'}`} />
-              <figcaption><span class="rp__cap marker">{ph.cap}</span></figcaption>
+              <figcaption><span class="rp__cap marker">{ph.cap}</span>{'place' in ph.pic && <Credit p={ph.pic.place} />}</figcaption>
             </figure>
           ))}
           <span class="ride__note marker" data-slam style="--d:.7s" aria-hidden="true">{k.ride.note}</span>
@@ -175,7 +189,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <div class="grain" data-grain="L" aria-hidden="true"></div>
       <div class="wrap ride__wrap">
         <div class="ride__info">
-          <p class="kicker"><span class="kicker__n">03</span>Where we stay<Doodle name="smiley" class="kicker__doodle" /></p>
+          <p class="kicker"><span class="kicker__n">{n()}</span>Where we stay<Doodle name="smiley" class="kicker__doodle" /></p>
           <h2 class="h2" id="h-stay">{k.stay.h2[0]}<br /><span class="red-t">{k.stay.h2[1]}</span></h2>
           <p class="ride__line">{k.stay.line}</p>
           <dl class="stay__facts">
@@ -187,7 +201,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <figure class:list={['rp', `rp--${i + 1}`]}>
               {i > 0 && <span class="tape" aria-hidden="true"></span>}
               <Image src={src(ph.pic)} alt={ph.alt} widths={i === 0 ? [480, 960, 1280] : [360, 720]} sizes={i === 0 ? '(min-width: 900px) 46vw, 92vw' : '(min-width: 900px) 22vw, 46vw'} format="webp" loading="lazy" style={`object-position:${ph.pos ?? '50% 50%'}`} />
-              <figcaption><span class="rp__cap marker">{ph.cap}</span></figcaption>
+              <figcaption><span class="rp__cap marker">{ph.cap}</span>{'place' in ph.pic && <Credit p={ph.pic.place} />}</figcaption>
             </figure>
           ))}
           <span class="ride__note marker" data-slam style="--d:.7s" aria-hidden="true">{k.stay.note}</span>
@@ -199,7 +213,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <section class="sec ice idea" id="idea" aria-labelledby="h-idea" data-reveal>
       <div class="grain" data-grain="L" aria-hidden="true"></div>
       <div class="wrap">
-        <p class="kicker"><span class="kicker__n">04</span>{base.idea.kicker}</p>
+        <p class="kicker"><span class="kicker__n">{n()}</span>{base.idea.kicker}</p>
         <h2 class="idea__h2" id="h-idea"><span>{base.idea.h2[0]}</span> <span>{base.idea.h2[1]}</span></h2>
         <ol class="idea__days" role="list">
           {base.idea.steps.map((d, i) => (
@@ -226,7 +240,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <section class="sec lt coaches" id="coaches" aria-labelledby="h-coaches" data-reveal>
       <div class="grain" data-grain="L" aria-hidden="true"></div>
       <div class="wrap">
-        <p class="kicker"><span class="kicker__n">05</span>The coach<Doodle name="crownX" class="kicker__doodle" /></p>
+        <p class="kicker"><span class="kicker__n">{n()}</span>The coach<Doodle name="crownX" class="kicker__doodle" /></p>
         <h2 class="h2 coaches__h2" id="h-coaches">{base.coaches.h2[0]}<br /><span class="red-t">{base.coaches.h2[1]}<Doodle name="horns" class="doodle--in" /></span></h2>
         <div class="spread spread--solo">
           <article class="ch ch--ilia ch--solo" aria-labelledby="h-ilia">
@@ -258,7 +272,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <section class="sec ice level" id="level" aria-labelledby="h-level" data-reveal>
       <div class="grain" data-grain="L" aria-hidden="true"></div>
       <div class="wrap">
-        <p class="kicker"><span class="kicker__n">06</span>{level.kicker}<Doodle name="spiky" class="kicker__doodle" /></p>
+        <p class="kicker"><span class="kicker__n">{n()}</span>{level.kicker}<Doodle name="spiky" class="kicker__doodle" /></p>
         <h2 class="h2" id="h-level">{level.h2[0]}<br /><span class="red-t">{level.h2[1]}</span></h2>
         <p class="level__sub">{level.sub}<span class="level__note marker" data-slam style="--d:.7s" aria-hidden="true">{level.note}</span></p>
         <ol class="ladder" role="list">
@@ -280,7 +294,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <section class="sec dk life" id="life" aria-labelledby="h-life" data-reveal>
       <div class="grain" data-grain="D" aria-hidden="true"></div>
       <div class="wrap">
-        <p class="kicker"><span class="kicker__n">07</span>{base.life.kicker}<Doodle name="scribble" class="kicker__doodle doodle--pink" /></p>
+        <p class="kicker"><span class="kicker__n">{n()}</span>{base.life.kicker}<Doodle name="scribble" class="kicker__doodle doodle--pink" /></p>
         <h2 class="h2" id="h-life">{k.life.h2[0]}<br /><span class="pk-t">{k.life.h2[1]}<Doodle name="smiley" class="doodle--in doodle--pink" /></span></h2>
         <p class="life__line">{k.life.line}</p>
         <ul class="acts" role="list" data-strip>
@@ -296,6 +310,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
                   <span class="act__cap">{a.cap}</span>
                   <span class="act__when">{a.when}</span>
                   {a.note && <span class="act__note">{a.note}</span>}
+                  {'pic' in a && 'place' in a.pic && <Credit p={a.pic.place} dark />}
                 </figcaption>
               </figure>
             </li>
@@ -305,11 +320,39 @@ const pad = (n: number) => String(n).padStart(2, '0');
       </div>
     </section>
 
+    <!-- ================= MISSION (Sölden: 007) ================= -->
+    {k.mission && (
+    <section class="sec dk ride mission" id="mission" aria-labelledby="h-mission" data-reveal>
+      <div class="grain" data-grain="D" aria-hidden="true"></div>
+      <div class="wrap ride__wrap">
+        <div class="ride__info">
+          <p class="kicker"><span class="kicker__n">{n()}</span>{k.mission.kicker}<Doodle name="goggles" class="kicker__doodle doodle--pink" /></p>
+          <h2 class="h2 mission__h2" id="h-mission"><span class="mission__num" aria-hidden="true">007</span>{k.mission.h2[0]}<br /><span class="pk-t">{k.mission.h2[1]}</span></h2>
+          <p class="mission__line">{k.mission.line}</p>
+          <dl class="stay__facts mission__facts">
+            {k.mission.facts.map((f) => <div><dt>{f.l}</dt><dd>{f.v}</dd></div>)}
+          </dl>
+        </div>
+        <div class="ride__pics mission__pics">
+          {k.mission.photos.map((ph, i) => (
+            <figure class:list={['rp', `rp--${i + 1}`]}>
+              {i > 0 && <span class="tape" aria-hidden="true"></span>}
+              <Image src={src(ph.pic)} alt={ph.alt} widths={i === 0 ? [480, 960, 1400] : [360, 720]} sizes={i === 0 ? '(min-width: 900px) 46vw, 92vw' : '(min-width: 900px) 22vw, 46vw'} format="webp" loading="lazy" style={`object-position:${ph.pos ?? '50% 50%'}`} />
+              <figcaption><span class="rp__cap marker">{ph.cap}</span>{'place' in ph.pic && <Credit p={ph.pic.place} />}</figcaption>
+              {i === 0 && <span class="stamp stamp--big mission__stamp" data-slam style="--d:.5s" aria-hidden="true">{k.mission!.stamp}</span>}
+            </figure>
+          ))}
+          <span class="ride__note mission__note marker" data-slam style="--d:.8s" aria-hidden="true">{k.mission.note}</span>
+        </div>
+      </div>
+    </section>
+    )}
+
     <!-- ================= 08 THE CREW ================= -->
     <section class="sec pk crew" id="crew" aria-labelledby="h-crew" data-reveal>
       <div class="grain" data-grain="L" aria-hidden="true"></div>
       <div class="wrap">
-        <p class="kicker"><span class="kicker__n">08</span>{base.crew.kicker}</p>
+        <p class="kicker"><span class="kicker__n">{n()}</span>{base.crew.kicker}</p>
         <h2 class="h2" id="h-crew">{base.crew.h2[0]}<br /><span class="red-t">{base.crew.h2[1]}<Doodle name="grin" class="doodle--in doodle--ink" /></span></h2>
         <Doodle name="horns" class="doodle--ink crew__horns" />
         <div class="crew__lines">{base.crew.lines.map((l) => <p>{l}</p>)}</div>
@@ -333,7 +376,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <div class="grain" data-grain="D" aria-hidden="true"></div>
       <div class="wrap day__wrap">
         <div class="day__head">
-          <p class="kicker"><span class="kicker__n">09</span>{base.day.kicker}</p>
+          <p class="kicker"><span class="kicker__n">{n()}</span>{base.day.kicker}</p>
           <h2 class="h2" id="h-day">{base.day.h2[0]}<br /><span class="pk-t">{base.day.h2[1]}</span></h2>
           <div class="day__lines">{base.day.lines.map((l) => <p>{l}</p>)}</div>
           <a class="btn btn--ghost day__cta" href="#schedule">{base.day.cta} <span aria-hidden="true">→</span></a>
@@ -369,7 +412,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <section class="sec lt sched" id="schedule" aria-labelledby="h-schedule" data-reveal>
       <div class="grain" data-grain="L" aria-hidden="true"></div>
       <div class="wrap">
-        <p class="kicker"><span class="kicker__n">10</span>The {k.schedule.days.length} days</p>
+        <p class="kicker"><span class="kicker__n">{n()}</span>The {k.schedule.days.length} days</p>
         <h2 class="h2" id="h-schedule">{k.schedule.h2[0]}<br /><span class="red-t">{k.schedule.h2[1]}<Doodle name="ttt" class="doodle--in" /></span></h2>
         <p class="sched__caveat">The plan bends to weather and snow. The coaching doesn’t.</p>
         <ol class="five" role="list">
@@ -392,7 +435,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <section class="sec rd price" id="price" aria-labelledby="h-price" data-reveal>
       <div class="grain" data-grain="D" aria-hidden="true"></div>
       <div class="wrap">
-        <p class="kicker kicker--ice"><span class="kicker__n">11</span>{base.price.kicker}</p>
+        <p class="kicker kicker--ice"><span class="kicker__n">{n()}</span>{base.price.kicker}</p>
         <div class="price__head">
           <p class="price__big"><span>{k.price}</span><svg class="mk" aria-hidden="true" viewBox="0 0 100 16" preserveAspectRatio="none" style="left:0;bottom:-.1em;width:100%;height:.12em" fill="none" stroke-linecap="round"><path data-pen d={dblD} stroke="#101314" stroke-width="5" vector-effect="non-scaling-stroke" /></svg><span class="price__note marker" data-slam style="--d:.8s" aria-hidden="true">{k.cost.note}</span></p>
           <a class="btn btn--ice btn--lg price__cta" href="#apply">{base.price.cta} <span aria-hidden="true">→</span></a>
@@ -508,7 +551,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <section class="sec lt faq" id="faq" aria-labelledby="h-faq" data-reveal>
       <div class="grain" data-grain="L" aria-hidden="true"></div>
       <div class="wrap">
-        <p class="kicker"><span class="kicker__n">13</span>{base.faq.kicker}</p>
+        <p class="kicker"><span class="kicker__n">{n()}</span>{base.faq.kicker}</p>
         <h2 class="h2" id="h-faq">{base.faq.h2}<Doodle name="bulb" class="doodle--in" /></h2>
         <div class="faq__list">
           {k.faq.map((q) => (

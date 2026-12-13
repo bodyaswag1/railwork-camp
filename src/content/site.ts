@@ -281,7 +281,7 @@ export const train = {
     where: 'Italy',
     disciplines: 'Snowboard + Freeski',
     price: '€999',
-    sticker: '15 spots',
+    sticker: 'Sold out',
     cta: 'Explore camp',
     alt: 'The BAS crew lined up on the snow, laughing',
   },
@@ -293,7 +293,7 @@ export const nextCamp = {
   issue: 'Issue 01',
   place: 'Italy',
   dates: camp.datesPoster,
-  facts: ['Snowboard + Freeski', '15 spots', '€999', 'All levels'],
+  facts: ['Snowboard + Freeski', 'Sold out', '€999', 'All levels'],
   line: camp.line,
   cta: 'Explore BAS CAMP',
   photoAlt: '',
@@ -327,11 +327,17 @@ export const nextLevel = {
 // A multi-day progression camp first (ride → feedback → video → adjust → ride again), the coaches second,
 // the trip third. Public price €999 only; a promo code is collected with the application and checked later
 // (by Ilia, or a backend once PUBLIC_PROMO_ENDPOINT exists) — never priced in the page.
-export type PlacePhoto = 'ice-karting' | 'christmas-market' | 'livigno-village' | 'livigno-pistes' | 'livigno-halfpipe';
+export type PlacePhoto = 'ice-karting' | 'christmas-market' | 'livigno-village' | 'livigno-pistes' | 'livigno-halfpipe'
+  | 'soelden-007-building' | 'soelden-007-plane' | 'soelden-007-islander' | 'soelden-007-landrover' | 'soelden-ice-q';
 /** photos of places from Wikimedia Commons, used under their licences (cropped); photos supplied by BAS have no entry */
 export const credits: Partial<Record<PlacePhoto, { author: string; license: string; licenseUrl?: string; source: string }>> = {
   'livigno-pistes': { author: 'Ting read', license: 'Public domain', source: 'https://commons.wikimedia.org/wiki/File:Livigno_Winter_2013.JPG' },
   'livigno-village': { author: 'qwesy qwesy', license: 'CC BY 3.0', licenseUrl: 'https://creativecommons.org/licenses/by/3.0', source: 'https://commons.wikimedia.org/wiki/File:Livigno_-_panoramio_(25)_retouched.jpg' },
+  'soelden-007-building': { author: 'Thomas Dahlstrøm Nielsen', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0', source: 'https://commons.wikimedia.org/wiki/File:007_James_Bond_Spectre_Elements_museum.jpg' },
+  'soelden-007-plane': { author: 'Ralf Peter Reimann', license: 'CC BY-SA 2.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0', source: 'https://commons.wikimedia.org/wiki/File:007_Elements_Flugzeug.jpg' },
+  'soelden-007-islander': { author: 'Ralf Peter Reimann', license: 'CC BY-SA 2.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0', source: 'https://commons.wikimedia.org/wiki/File:007_Elements_Islander.jpg' },
+  'soelden-007-landrover': { author: 'Thomas Dahlstrøm Nielsen', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0', source: 'https://commons.wikimedia.org/wiki/File:Land_Rover_from_the_007_James_Bond_-_Spectre_movie.jpg' },
+  'soelden-ice-q': { author: 'Otto Domes', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0', source: 'https://commons.wikimedia.org/wiki/File:S%C3%B6lden_Restaurant_Ice_Q_am_Gaislachkogel_2016.jpg' },
   'livigno-halfpipe': { author: 'Vincenzo.togni', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0', source: 'https://commons.wikimedia.org/wiki/File:Die_Halfpipe_des_Livigno_Snow_Park_an_den_olympischen_Spielen_2026.jpg' },
 };
 
@@ -360,7 +366,7 @@ export const campPage = {
     sub: 'Boost your riding. Enjoy your holiday.',
     dates: ['23—27', 'Dec', '2026'],
     place: 'Italy',
-    spots: '15 spots',
+    spots: 'Sold out',
     price: '€999',
     levelsLabel: 'Levels',
     levels: ['Beginner', 'Intermediate', 'Advanced'],
@@ -591,7 +597,7 @@ export const campPage = {
   apply: {
     issue: 'Issue 01',
     h2: ['See you', 'on the mountain.'],
-    poster: [['Italy', ''], ['23—27 Dec', '2026'], ['15 spots', ''], ['€999', '']],
+    poster: [['Italy', ''], ['23—27 Dec', '2026'], ['Sold out', ''], ['€999', '']],
     kicker: 'Apply',
     lead: 'Not a payment — an application. You’ll get an email from me straight away, then I’ll text you to talk it through. — Ilia',
     name: 'Name',

@@ -7,7 +7,7 @@ state, how to ship, and what tends to go wrong.
 
 - **Site:** https://bascamp.world (also www.bascamp.world, bas-camp.vercel.app). The home page is a
   six-page magazine for Ilia Baskakov (pro snowboarder and coach); `/camp` is BAS CAMP Italy 2026
-  (Livigno, 23–27 Dec 2026, €999, 15 spots, snowboard + ski).
+  (Livigno, 23–27 Dec 2026, €999, sold out, snowboard + ski).
 - **Stack:** Astro + TypeScript, static output. GSAP for marks/timelines, Three.js only for the WebGL
   paper-crumple page turn.
 - **Branch:** all work happens on `redesign`. `bascamp` mirrors it. `main` still holds an old static
@@ -27,7 +27,7 @@ state, how to ship, and what tends to go wrong.
 | 01 | `cover` | Studio portrait, name, CTAs |
 | 02 | `ilia` | Career stats: a swipeable **pile** of trick prints (GIFs + photos), "2nd · X Games China" card, six facts, three pro boards (157 Pro Model 23/24 · 159 Pro 25/26 · 161 Pro Collage 24/25) |
 | 03 | `next-camp` | Italy poster; on phones Ilia's jump photo fills the space under the button |
-| 04 | `camps` | Camp calendar: Livigno, kids camp (sold out → "ask if a spot opens", Instagram DM), Sölden, LAAX, Hintertux. Rows come from `calendar` in `src/content/camps.ts` |
+| 04 | `camps` | Camp calendar, one sticker-and-tag row per camp: Livigno and the kids camp are **sold out** (stamp + "ask if a spot opens" → Instagram DM), then Sölden €2,000, LAAX €1,400, Hintertux €1,600. Rows come from `calendar` in `src/content/camps.ts` |
 | 05 | `coaching` | 20 years riding / 3 coaching, "How a session works", a session GIF (`public/clips/coach-session.gif`) |
 | 06 | `progress` | **Pile** of before/after postcards, easiest first: Katya (beginner, new technique in one session) → Max (beginner, 1 m → 14 m) → Timur (intermediate, never tried the BS rodeo → landed into the airbag in one day, next: snow). Phones show the story on the card; desktop shows it beside the pile |
 | 07 | `train` | Private coaching (€100/h, €300/day, Instagram DM) vs BAS CAMP; Instagram, phone, email and "↑ Back to start" at the foot (this replaced the old 7th page) |
@@ -54,7 +54,9 @@ from the Booking listings in `src/assets/hotels/`; the hotel is never named on t
 snowboard only (the form sends `discipline` as a hidden field). The form sends `camp: <full name>` (data-camp on
 the form) and the emails pick the camp from it (`campByName`): own header art (`public/mail/hero-<slug>.jpg`,
 `strip-<slug>.png`, re-bake with `node scripts/mail-art.mjs`) and Ilia's ready message. Each camp has its own
-training-programme PDF: `node scripts/programme-pdf.mjs --camp=<slug>`. Open questions are in `CAMPS_TODO`
+training-programme PDF: `node scripts/programme-pdf.mjs --camp=<slug>`. Sölden also has a **Mission: 007**
+spread (`mission` in camps.ts) with Wikimedia Commons photos of 007 Elements, credited under each photo
+(`credits` in site.ts). Open questions are in `CAMPS_TODO`
 (prices are Ilia's first proposal, payment terms, transfers, resort photos, kids camp place).
 
 ## Patterns worth reusing
